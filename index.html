@@ -114,6 +114,41 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 [data-au="a_sn"] .aurfx i{inset:-80%;left:-100%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,226,122,.09) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle at 50% 50%,#000 0,transparent 45%);mask:radial-gradient(circle at 50% 50%,#000 0,transparent 45%);animation:spin 30s linear infinite}
 .asw{position:relative;display:block;width:52px;height:34px;border:1px solid color-mix(in srgb,var(--fc) 60%,transparent);background:var(--bg2);overflow:hidden;box-shadow:inset 0 0 12px -4px var(--fc);isolation:isolate}
 .asw .aurfx{z-index:0}
+
+/* Mưa */
+[data-au="a_rn"] .aurfx{background:linear-gradient(180deg,rgba(120,160,200,.22),rgba(40,70,100,.1))}
+[data-au="a_rn"] .aurfx i{background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(200,225,255,.22) 14px 15px,transparent 15px 31px);background-size:62px 62px;animation:rain .6s linear infinite}
+@keyframes rain{to{background-position:-16px 62px}}
+/* Rừng */
+[data-au="a_lf"] .aurfx{background:radial-gradient(80% 60% at 0% 100%,rgba(90,200,110,.3),transparent 70%),radial-gradient(60% 50% at 100% 0%,rgba(140,220,120,.18),transparent 70%)}
+[data-au="a_lf"] .aurfx i{background:radial-gradient(8px 4px at 20% 30%,rgba(140,230,130,.85),transparent),radial-gradient(7px 3.5px at 70% 60%,rgba(110,210,120,.8),transparent),radial-gradient(8px 4px at 45% 85%,rgba(170,240,140,.8),transparent);background-size:80px 80px;animation:drift 7s linear infinite}
+@keyframes drift{to{background-position:80px 80px}}
+/* Anh đào */
+[data-au="a_sk"] .aurfx{background:radial-gradient(90% 60% at 100% 0%,rgba(255,170,210,.3),transparent 70%),linear-gradient(0deg,rgba(255,170,210,.1),transparent)}
+[data-au="a_sk"] .aurfx i{background:radial-gradient(4px 3px at 25% 20%,rgba(255,190,220,.85),transparent),radial-gradient(3px 3px at 75% 55%,rgba(255,210,230,.75),transparent),radial-gradient(4px 3px at 50% 90%,rgba(255,170,205,.75),transparent);background-size:110px 110px;animation:petal 9s linear infinite}
+@keyframes petal{to{background-position:-110px 110px}}
+/* Trời sao */
+[data-au="a_ns"] .aurfx{background:linear-gradient(180deg,rgba(20,24,70,.55),rgba(10,14,40,.3))}
+[data-au="a_ns"] .aurfx i{background:radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(2px 2px at 55% 15%,#dfe8ff,transparent),radial-gradient(1px 1px at 80% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 92% 80%,#fff,transparent),radial-gradient(1px 1px at 45% 50%,#fff,transparent);background-size:130px 90px;animation:twinkle 2.6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+/* Sấm sét */
+[data-au="a_th"] .aurfx{background:radial-gradient(90% 70% at 70% 0%,rgba(120,140,255,.3),transparent 70%)}
+[data-au="a_th"] .aurfx i{background:linear-gradient(115deg,transparent 58%,rgba(230,235,255,.9) 58.4%,transparent 59%),linear-gradient(65deg,transparent 64%,rgba(230,235,255,.8) 64.3%,transparent 64.8%),rgba(210,220,255,.25);opacity:0;animation:bolt 4s linear infinite}
+@keyframes bolt{0%,86%,90%,95%,100%{opacity:0}87%,89%{opacity:1}93%{opacity:.6}}
+/* Huyết nguyệt */
+[data-au="a_bl"] .aurfx{background:radial-gradient(28px 28px at 86% 22%,rgba(255,110,100,.85),rgba(200,30,30,.5) 60%,transparent 62%),radial-gradient(90px 90px at 86% 22%,rgba(255,60,60,.35),transparent 70%),linear-gradient(180deg,rgba(90,0,10,.35),transparent 70%)}
+[data-au="a_bl"] .aurfx i{background:radial-gradient(120px 120px at 86% 22%,rgba(255,70,70,.3),transparent 70%);animation:pulse2 3s ease-in-out infinite}
+@keyframes pulse2{50%{opacity:.35}}
+/* Cực quang */
+[data-au="a_au"] .aurfx{background:linear-gradient(180deg,rgba(10,30,40,.3),transparent)}
+[data-au="a_au"] .aurfx i{inset:-20% -50%;background:linear-gradient(100deg,transparent 15%,rgba(110,255,196,.35) 30%,rgba(90,200,255,.25) 45%,rgba(190,120,255,.3) 60%,transparent 78%);filter:blur(14px);animation:aur 8s ease-in-out infinite alternate}
+@keyframes aur{from{transform:translateX(-18%) skewY(-6deg)}to{transform:translateX(18%) skewY(6deg)}}
+/* Cầu vồng */
+[data-au="a_rb"] .aurfx{background:linear-gradient(135deg,rgba(255,90,90,.14),rgba(255,210,90,.14),rgba(110,255,160,.14),rgba(90,170,255,.14),rgba(200,110,255,.14))}
+[data-au="a_rb"] .aurfx i{inset:-100%;background:conic-gradient(from 0deg,rgba(255,90,90,.25),rgba(255,220,90,.25),rgba(110,255,160,.25),rgba(90,170,255,.25),rgba(200,110,255,.25),rgba(255,90,90,.25));animation:spin 10s linear infinite}
+.sheet[data-au="a_rb"]{border-color:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 0 36px -10px #ff9ad5}
+.sheet[data-au="a_rb"]::before,.sheet[data-au="a_rb"]::after{background:linear-gradient(90deg,#ff6b6b,#ffd36b,#6bffa8,#6bb8ff,#c66bff)}
+#auras{grid-template-columns:repeat(4,1fr)}
 @media (prefers-reduced-motion:reduce){.aurfx i{animation:none!important}}
 .trog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 4px 10px;border:1px solid var(--line);background:rgba(0,0,0,.22);min-width:0}
@@ -1006,17 +1041,20 @@ function renderShop(){const g=gold(),v=inv();$("goldv").textContent=nf(g);
 // ---------- cosmetics: bought with gold, locked behind rank ----------
 const FRAMES=[{id:"f_br",n:"Đồng",L:5,p:300,c:"#d08a5a"},{id:"f_ag",n:"Bạc",L:10,p:800,c:"#c9d4dc"},{id:"f_au",n:"Vàng",L:20,p:2000,c:"#ffd77a"},
   {id:"f_pt",n:"Bạch Kim",L:35,p:4000,c:"#8fe0d2"},{id:"f_dm",n:"Kim Cương",L:50,p:7000,c:"#86b8ff"},{id:"f_lg",n:"Huyền Thoại",L:75,p:12000,c:"#ee72dd"}];
-const AURAS=[{id:"a_fr",n:"Băng",L:5,p:500,c:"#bfefff"},{id:"a_em",n:"Lửa",L:15,p:1500,c:"#ff9a4d"},{id:"a_vd",n:"Hư không",L:30,p:3500,c:"#b98cff"},{id:"a_sn",n:"Mặt trời",L:60,p:9000,c:"#ffe27a"}];
+const AURAS=[{id:"a_fr",n:"Băng",p:300,c:"#bfefff"},{id:"a_rn",n:"Mưa",p:400,c:"#9cc6e8"},{id:"a_lf",n:"Rừng",p:500,c:"#7fd98a"},{id:"a_em",n:"Lửa",p:700,c:"#ff9a4d"},
+  {id:"a_sk",n:"Anh đào",p:900,c:"#ffadd2"},{id:"a_ns",n:"Trời sao",p:1200,c:"#c9d8ff"},{id:"a_th",n:"Sấm sét",p:1500,c:"#a8b8ff"},{id:"a_vd",n:"Hư không",p:2000,c:"#b98cff"},
+  {id:"a_bl",n:"Huyết nguyệt",p:2500,c:"#ff5a5a"},{id:"a_au",n:"Cực quang",p:3500,c:"#6effc4"},{id:"a_sn",n:"Mặt trời",p:5000,c:"#ffe27a"},{id:"a_rb",n:"Cầu vồng",p:8000,c:"#ffffff"}];
 const own=()=>new Set(profile.own||[]),eqOf=()=>Object.assign({fr:"",au:""},profile.eq||{});
 function cosTap(id){const it=FRAMES.concat(AURAS).find(x=>x.id===id);if(!it)return;const slot=it.id[0]==="f"?"fr":"au",o=own(),e=eqOf(),L=levelOf(totalXP()).L;
+  if(slot==="fr"){if(L<it.L){sfx.bad(5);toast("Mở ở cấp "+it.L,"neg");return;}e.fr=e.fr===id?"":id;profile.eq=e;store.saveProfile();sfx.good(10);render();return;}
   if(o.has(id)){e[slot]=e[slot]===id?"":id;profile.eq=e;store.saveProfile();sfx.good(10);render();return;}
-  if(L<it.L){sfx.bad(5);toast("Cần cấp "+it.L,"neg");return;}
   if(gold()<it.p){sfx.bad(5);toast("Cần "+nf(it.p)+" vàng","neg");return;}
   profile.spent=(profile.spent|0)+it.p;o.add(id);profile.own=[...o];e[slot]=id;profile.eq=e;store.saveProfile();sfx.up();toast((slot==="fr"?"Khung ":"Hào quang ")+it.n,"pos");render();}
-function swatch(it,L,o,e,slot){const has=o.has(it.id),on=e[slot]===it.id,lock=!has&&L<it.L;
+function refundFrames(){const o=own(),fr=FRAMES.filter(f=>o.has(f.id));if(!fr.length)return;profile.spent=Math.max(0,(profile.spent|0)-fr.reduce((t,f)=>t+f.p,0));fr.forEach(f=>o.delete(f.id));profile.own=[...o];store.saveProfile();}
+function swatch(it,L,o,e,slot){const fr=slot==="fr",has=fr?L>=it.L:o.has(it.id),on=e[slot]===it.id,lock=fr&&!has;
   return '<button type="button" class="cos'+(on?" on":"")+(has?" own":"")+(lock?" lock":"")+'" data-cos="'+it.id+'" style="--fc:'+it.c+'" aria-label="'+it.n+'">'+
-    (slot==="fr"?'<span class="fsw"></span>':'<span class="asw" data-au="'+it.id+'"><span class="aurfx"><i></i></span></span>')+'<b>'+it.n+'</b><small class="num">'+(has?(on?svgI("check"):""):lock?"Cấp "+it.L:svgI("coin")+nf(it.p))+'</small></button>';}
-function applyCos(){const e=eqOf(),fr=FRAMES.find(x=>x.id===e.fr),au=AURAS.find(x=>x.id===e.au);const r=$("ringb");
+    (slot==="fr"?'<span class="fsw"></span>':'<span class="asw" data-au="'+it.id+'"><span class="aurfx"><i></i></span></span>')+'<b>'+it.n+'</b><small class="num">'+(on?svgI("check"):has?"":lock?"Cấp "+it.L:svgI("coin")+nf(it.p))+'</small></button>';}
+function applyCos(){refundFrames();const e=eqOf(),fr=FRAMES.find(x=>x.id===e.fr&&levelOf(totalXP()).L>=x.L),au=AURAS.find(x=>x.id===e.au);const r=$("ringb");
   r.classList.toggle("framed",!!fr);r.style.setProperty("--fc",fr?fr.c:"transparent");r.classList.toggle("lgd",!!fr&&fr.id==="f_lg");const sh=$("sheetc");sh.dataset.au=au?au.id:"";
   document.documentElement.style.setProperty("--aura",au?au.c:"#7fe3ff");AURA_C=au?au.c:"#7fe3ff";}
 let AURA_C="#7fe3ff";
