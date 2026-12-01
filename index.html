@@ -90,7 +90,31 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .cos.own small{color:var(--gold)}.cos.lock{opacity:.45}.cos.lock small{color:var(--muted)}
 .cos.on{border-color:var(--fc);box-shadow:0 0 12px -4px var(--fc),inset 0 0 0 1px var(--fc)}
 .fsw{width:34px;height:34px;border-radius:50%;border:2px solid var(--fc);box-shadow:0 0 10px var(--fc),inset 0 0 8px color-mix(in srgb,var(--fc) 45%,transparent)}
-.asw{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,var(--fc) 0,color-mix(in srgb,var(--fc) 35%,transparent) 45%,transparent 70%)}
+
+/* auras decorate the whole profile card */
+.aurfx{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden;opacity:0;transition:opacity .4s}
+.aurfx i{position:absolute;inset:0}
+[data-au^="a_"] .aurfx,.asw .aurfx{opacity:1}
+.sheet[data-au^="a_"]{border-color:color-mix(in srgb,var(--aura) 60%,transparent);box-shadow:inset 0 0 36px -12px var(--aura),inset 0 1px 0 color-mix(in srgb,var(--aura) 60%,transparent)}
+.sheet[data-au^="a_"]::before,.sheet[data-au^="a_"]::after{background:var(--aura);box-shadow:0 0 10px var(--aura);width:44px}
+.sheet[data-au^="a_"] .ring .in b{text-shadow:0 0 22px var(--aura)}
+/* Băng: frosted top edge, slow light sweep */
+[data-au="a_fr"] .aurfx{background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 38% 9%,#fff,transparent),radial-gradient(2px 2px at 66% 22%,#e6fbff,transparent),radial-gradient(1.5px 1.5px at 88% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 64%,#e6fbff,transparent),radial-gradient(1.5px 1.5px at 30% 82%,#fff,transparent),linear-gradient(180deg,rgba(191,239,255,.5),transparent 40%),linear-gradient(0deg,rgba(191,239,255,.25),transparent 30%),radial-gradient(120% 70% at 50% 0%,rgba(191,239,255,.2),transparent 70%)}
+[data-au="a_fr"] .aurfx i{background:linear-gradient(115deg,transparent 40%,rgba(225,248,255,.22) 50%,transparent 60%);background-size:250% 100%;animation:sweep 4.5s ease-in-out infinite}
+@keyframes sweep{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+/* Lửa: embers glowing up from the bottom edge */
+[data-au="a_em"] .aurfx{background:radial-gradient(90% 55% at 50% 105%,rgba(255,120,40,.45),rgba(255,80,20,.12) 55%,transparent 75%)}
+[data-au="a_em"] .aurfx i{background:radial-gradient(40% 30% at 25% 100%,rgba(255,180,60,.35),transparent 70%),radial-gradient(35% 26% at 75% 100%,rgba(255,140,40,.35),transparent 70%);animation:flick 1.6s ease-in-out infinite alternate}
+@keyframes flick{0%{opacity:.55;transform:scaleY(.92)}50%{opacity:1}100%{opacity:.7;transform:scaleY(1.08)}}
+/* Hư không: a slow violet vortex */
+[data-au="a_vd"] .aurfx{background:radial-gradient(70% 70% at 22% 40%,rgba(185,140,255,.25),transparent 65%)}
+[data-au="a_vd"] .aurfx i{inset:-60%;background:conic-gradient(from 0deg at 50% 50%,transparent,rgba(185,140,255,.18),transparent 25%,rgba(120,80,255,.14),transparent 50%,rgba(185,140,255,.18),transparent 75%);animation:spin 14s linear infinite}
+/* Mặt trời: golden rays from behind the level ring */
+[data-au="a_sn"] .aurfx{background:radial-gradient(60% 75% at 20% 35%,rgba(255,226,122,.3),transparent 65%)}
+[data-au="a_sn"] .aurfx i{inset:-80%;left:-100%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,226,122,.09) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle at 50% 50%,#000 0,transparent 45%);mask:radial-gradient(circle at 50% 50%,#000 0,transparent 45%);animation:spin 30s linear infinite}
+.asw{position:relative;display:block;width:52px;height:34px;border:1px solid color-mix(in srgb,var(--fc) 60%,transparent);background:var(--bg2);overflow:hidden;box-shadow:inset 0 0 12px -4px var(--fc);isolation:isolate}
+.asw .aurfx{z-index:0}
+@media (prefers-reduced-motion:reduce){.aurfx i{animation:none!important}}
 .trog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 4px 10px;border:1px solid var(--line);background:rgba(0,0,0,.22);min-width:0}
 .tro .cup{width:40px;height:40px;color:#2a3e4a}
@@ -543,8 +567,8 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
     <div class="hud"><div class="date num" id="date"></div><button class="snd" id="snd" aria-pressed="false" aria-label="Tắt âm thanh" title="Bật/tắt âm thanh"></button></div>
   </header>
 
-  <div class="win sheet" aria-live="polite">
-    <div class="scan"></div>
+  <div class="win sheet" id="sheetc" aria-live="polite">
+    <div class="aurfx" aria-hidden="true"><i></i></div><div class="scan"></div>
     <div class="ring" id="ringb" role="button" tabindex="0" aria-label="Đổi ảnh đại diện và tên">
       <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c6f4ff"/><stop offset="1" stop-color="#c58f22"/></linearGradient></defs>
         <circle class="tick" cx="60" cy="60" r="57"/><circle class="trk" cx="60" cy="60" r="49"/><circle class="prg" id="ringp" cx="60" cy="60" r="49" stroke-dasharray="307.9" stroke-dashoffset="307.9"/></svg>
@@ -991,9 +1015,9 @@ function cosTap(id){const it=FRAMES.concat(AURAS).find(x=>x.id===id);if(!it)retu
   profile.spent=(profile.spent|0)+it.p;o.add(id);profile.own=[...o];e[slot]=id;profile.eq=e;store.saveProfile();sfx.up();toast((slot==="fr"?"Khung ":"Hào quang ")+it.n,"pos");render();}
 function swatch(it,L,o,e,slot){const has=o.has(it.id),on=e[slot]===it.id,lock=!has&&L<it.L;
   return '<button type="button" class="cos'+(on?" on":"")+(has?" own":"")+(lock?" lock":"")+'" data-cos="'+it.id+'" style="--fc:'+it.c+'" aria-label="'+it.n+'">'+
-    '<span class="'+(slot==="fr"?"fsw":"asw")+'"></span><b>'+it.n+'</b><small class="num">'+(has?(on?svgI("check"):""):lock?"Cấp "+it.L:svgI("coin")+nf(it.p))+'</small></button>';}
+    (slot==="fr"?'<span class="fsw"></span>':'<span class="asw" data-au="'+it.id+'"><span class="aurfx"><i></i></span></span>')+'<b>'+it.n+'</b><small class="num">'+(has?(on?svgI("check"):""):lock?"Cấp "+it.L:svgI("coin")+nf(it.p))+'</small></button>';}
 function applyCos(){const e=eqOf(),fr=FRAMES.find(x=>x.id===e.fr),au=AURAS.find(x=>x.id===e.au);const r=$("ringb");
-  r.classList.toggle("framed",!!fr);r.style.setProperty("--fc",fr?fr.c:"transparent");r.classList.toggle("lgd",!!fr&&fr.id==="f_lg");
+  r.classList.toggle("framed",!!fr);r.style.setProperty("--fc",fr?fr.c:"transparent");r.classList.toggle("lgd",!!fr&&fr.id==="f_lg");const sh=$("sheetc");sh.dataset.au=au?au.id:"";
   document.documentElement.style.setProperty("--aura",au?au.c:"#7fe3ff");AURA_C=au?au.c:"#7fe3ff";}
 let AURA_C="#7fe3ff";
 
