@@ -1855,7 +1855,7 @@ setView(view);
   let a=null;
   try{a=window.claude&&claude.use?await dbAdapter():null;}catch(e){console.error(e);a=null;}
   if(a){store=a;setTimeout(()=>{reconcileAlloc();render();},1500);$("sync").textContent="Dữ liệu lưu vào tài khoản của bạn và đồng bộ giữa các thiết bị. Mỗi người có sổ riêng.";}
-  else{store=localAdapter();$("sync").textContent="Đang lưu trên trình duyệt này. Đăng nhập Claude để đồng bộ giữa các thiết bị.";}
+  else{store=localAdapter();$("sync").textContent="Dữ liệu lưu trên máy này. Đổi máy thì xuất file sao lưu rồi nhập lại.";}
   render();
   try{if(window.claude&&claude.use)claude.use("downloads").then(d=>{DL=d;}).catch(()=>{});}catch(e){}
   remCheck();setInterval(remCheck,60000);
