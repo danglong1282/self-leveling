@@ -980,7 +980,7 @@ const AMT={q_trn:["Vận động",30,45,60,"phút"],q_red:["Đọc sách",5,8,10
 // kind: "cnt" = tap per unit (bar), "amt" = pick how much you did, "one" = yes/no, no over-quota
 const qKind=q=>q.t>1?"cnt":AMT[q.id]?"amt":"one";
 function genMain(){const m=mainOf();return MAIN_SLOTS.map(sl=>m[sl.k]&&SYS_BY[m[sl.k]]?m[sl.k]:null).filter(Boolean).map(id=>{const a=SYS_BY[id],t=mainT(a);return {id,t,r:Math.max(15,Math.min(60,Math.round(a.x*t*.8)+10))};});}
-function genSide(k){const mids=new Set(Object.values(mainOf()));const good=profile.acts.filter(a=>a.x>0&&!mids.has(a.id));if(!good.length)return [];
+function genSide(k){return [];const mids=new Set(Object.values(mainOf()));const good=profile.acts.filter(a=>a.x>0&&!mids.has(a.id));if(!good.length)return [];
   const L=levelOf(totalXP()).L,n=Math.min(good.length,L>=10?3:2),t0=day0(new Date()).getTime(),xp={};SKEYS.forEach(c=>xp[c]=0);
   for(const e of allEntries().slice().reverse()){if(e.t>=t0)break;const c=cat(e.c);xp[c]=Math.max(0,xp[c]+e.x);}
   const cats=SKEYS.filter(c=>good.some(a=>cat(a.c)===c)).sort((a,b)=>(xp[a]-xp[b])||(hashStr(a+k)-hashStr(b+k)));
@@ -1045,7 +1045,7 @@ function gameTick(){if(ticking||!monthsReady||store.kind==="pending")return;tick
       if(!ok&&prev.d===dayKey(yd)){const cnt=dayCounts(prev.d);const miss=prev.q.filter(q=>(cnt[q.id]||0)<q.t).map(q=>({id:q.id,t:q.t>1?Math.ceil(q.t*1.5):1}));
         if(miss.length){profile.pen={d:tk,q:miss};setTimeout(()=>{sfx.bad(20);toast("Hôm qua chưa xong nhiệm vụ chính. Nhiệm vụ chuộc lỗi đã được giao","neg");},600);}}}
     profile.daily={d:tk,v:3,q:genMain(),side:genSide(tk)};dirty=true;}
-  else{const want=genMain().map(q=>q.id).join(),have=(prev.q||[]).map(q=>q.id).join();if(want!==have){prev.q=genMain();const mids=new Set(prev.q.map(q=>q.id));if((prev.side||[]).some(q=>mids.has(q.id)))prev.side=genSide(tk);dirty=true;}}
+  else{const want=genMain().map(q=>q.id).join(),have=(prev.q||[]).map(q=>q.id).join();if(want!==have){prev.q=genMain();const mids=new Set(prev.q.map(q=>q.id));if((prev.side||[]).some(q=>mids.has(q.id)))prev.side=genSide(tk);dirty=true;}if(prev.side&&prev.side.length){prev.side=[];dirty=true;}}
   const qs=dailyQuests();if(qs.length&&!profile.dh[tk]&&dayComplete(tk,profile.daily.q)){profile.dh[tk]=1;dirty=true;}
   if(qs.length&&profile.dh[tk]!==2&&qs.every(q=>q.maxed)){profile.dh[tk]=2;dirty=true;}
   const ks=Object.keys(profile.dh).sort();if(ks.length>90){ks.slice(0,ks.length-90).forEach(k=>delete profile.dh[k]);}
