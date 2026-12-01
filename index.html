@@ -73,6 +73,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .who{min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .name{font-family:var(--display);font-size:24px;font-weight:600;background:none;border:0;padding:0;text-align:left;border-bottom:1px dashed transparent;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .name:hover{border-bottom-color:var(--muted)}
+.name{display:inline-flex;align-items:center;gap:8px}.name span{overflow:hidden;text-overflow:ellipsis}.name .nedit{width:15px;height:15px;flex:none;color:var(--muted)}
+.ring{cursor:pointer}
+.ring .av{position:absolute;left:14px;top:14px;width:calc(100% - 28px);height:calc(100% - 28px);border-radius:50%;object-fit:cover;border:2px solid rgba(0,0,0,.6);box-shadow:0 0 18px rgba(240,192,83,.25)}
+.ring .lvb{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;color:#1a1405;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:3px;padding:2px 8px;box-shadow:0 0 12px rgba(240,192,83,.5)}
+.pav{display:flex;align-items:center;gap:16px;margin:6px 0 4px}
+.pavc{width:96px;height:96px;flex:none;border-radius:50%;overflow:hidden;border:2px solid var(--gold);display:grid;place-items:center;background:rgba(240,192,83,.06);box-shadow:0 0 20px rgba(240,192,83,.2)}
+.pavc img{width:100%;height:100%;object-fit:cover}.pavc span{font-family:var(--display);font-size:38px;font-weight:700}
+.pavb{display:flex;flex-direction:column;gap:8px}
 .rank{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:5px 12px 5px 8px;border:1px solid color-mix(in srgb,var(--rk) 50%,transparent);background:color-mix(in srgb,var(--rk) 10%,transparent);border-radius:2px;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.08em;color:var(--rk);text-transform:uppercase}
 .rank svg{width:18px;height:18px;filter:drop-shadow(0 0 5px var(--rk))}
 .nextr{font-size:12px;color:var(--muted)}
@@ -445,13 +453,14 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
 
   <div class="win sheet" aria-live="polite">
     <div class="scan"></div>
-    <div class="ring">
+    <div class="ring" id="ringb" role="button" tabindex="0" aria-label="Đổi ảnh đại diện và tên">
       <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdf8a"/><stop offset="1" stop-color="#c58f22"/></linearGradient></defs>
         <circle class="tick" cx="60" cy="60" r="57"/><circle class="trk" cx="60" cy="60" r="49"/><circle class="prg" id="ringp" cx="60" cy="60" r="49" stroke-dasharray="307.9" stroke-dashoffset="307.9"/></svg>
-      <div class="in"><div><span>CẤP</span><b class="num" id="lvl">1</b></div></div>
+      <div class="in" id="ringin"><div><span>CẤP</span><b class="num" id="lvl">1</b></div></div>
+      <img class="av" id="av" alt="Ảnh đại diện" hidden><span class="lvb num" id="lvb" hidden></span>
     </div>
     <div class="who">
-      <button class="name" id="name" title="Đổi tên">Người chơi</button>
+      <button class="name" id="name" title="Đổi tên và ảnh đại diện">Người chơi</button>
       <span class="ptitle" id="ptitle" hidden></span>
       <div class="rank" id="rank"></div>
       <div class="nextr" id="nextr"></div>
@@ -553,6 +562,16 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
 </div>
 <div class="toasts" id="toasts"></div>
 <div class="ov" id="ov" hidden></div>
+<div class="ov sheetov" id="psheet" hidden>
+  <form class="win sheetbox" id="pf" autocomplete="off">
+    <h2>Hồ sơ nhân vật</h2>
+    <div class="pav"><div class="pavc" id="pavc"></div>
+      <div class="pavb"><label class="btn" for="pfile" id="pfilel"></label><input type="file" id="pfile" accept="image/*" hidden><button class="btn ghost" type="button" id="pavdel">Bỏ ảnh</button></div></div>
+    <div class="label">Tên nhân vật</div>
+    <input id="pname" maxlength="40" required placeholder="Tên của ngươi">
+    <div class="srow"><span style="flex:1"></span><button class="btn ghost" type="button" id="pcancel">Huỷ</button><button class="btn" type="submit">Lưu</button></div>
+  </form>
+</div>
 <div class="ov sheetov" id="dqsheet" hidden>
   <div class="win sheetbox">
     <h2>Nhiệm vụ trọng tâm</h2>
@@ -795,11 +814,11 @@ function allocate(k){const c=sheetCalc();if(!c.free){toast("Chưa có điểm ch
 const nf=n=>n.toLocaleString("vi-VN");
 
 // ---------- storage ----------
-const PROF_KEYS=["name","on","custom","v","alloc","dq","title","rem"];
-function profDoc(){return {name:profile.name,on:profile.on||[],custom:profile.custom||[],v:profile.v||5,alloc:profile.alloc||{},dq:profile.dq||[],title:profile.title||"",rem:profile.rem||""};}
+const PROF_KEYS=["name","on","custom","v","alloc","dq","title","rem","avatar"];
+function profDoc(){return {name:profile.name,on:profile.on||[],custom:profile.custom||[],v:profile.v||5,alloc:profile.alloc||{},dq:profile.dq||[],title:profile.title||"",rem:profile.rem||"",avatar:profile.avatar||""};}
 function profFrom(d){d=d||{};const p={name:String(d.name||"Người chơi").slice(0,40),acts:Array.isArray(d.acts)?d.acts.map(a=>({...a})):[],v:d.v||0,
   on:Array.isArray(d.on)?d.on.filter(x=>typeof x==="string"):undefined,custom:Array.isArray(d.custom)?d.custom.filter(a=>a&&a.n&&typeof a.x==="number").map(a=>({...a})):[],
-  alloc:d.alloc&&typeof d.alloc==="object"?{...d.alloc}:{},dq:Array.isArray(d.dq)?d.dq.map(x=>({...x})):[],title:typeof d.title==="string"?d.title:"",rem:typeof d.rem==="string"?d.rem:""};
+  alloc:d.alloc&&typeof d.alloc==="object"?{...d.alloc}:{},dq:Array.isArray(d.dq)?d.dq.map(x=>({...x})):[],title:typeof d.title==="string"?d.title:"",rem:typeof d.rem==="string"?d.rem:"",avatar:typeof d.avatar==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(d.avatar)&&d.avatar.length<120000?d.avatar:""};
   if(!p.on&&!p.acts.length&&!d.v)p.v=5;if(!p.on&&p.v>=4)p.on=STARTER.slice();migrate(p);return p;}
 function localAdapter(){
   const K="so-thang-cap-v1";
@@ -919,7 +938,8 @@ function streak(dm){let s=0;const d=new Date();if(!(dm[dayKey(d)]>0))d.setDate(d
 function render(){
   const tot=totalXP(),lv=levelOf(tot),rk=rankOf(lv.L),nr=nextRank(lv.L),dm=byDay(),tk=dayKey(new Date());
   document.documentElement.style.setProperty("--rk",rk.c);
-  $("lvl").textContent=lv.L;$("name").textContent=profile.name;
+  $("lvl").textContent=lv.L;$("name").innerHTML='<span>'+esc(profile.name)+'</span>'+svgI("edit","nedit");
+  const hasAv=!!profile.avatar;$("av").hidden=!hasAv;$("lvb").hidden=!hasAv;$("ringin").hidden=hasAv;if(hasAv){if($("av").getAttribute("src")!==profile.avatar)$("av").src=profile.avatar;$("lvb").textContent="Cấp "+lv.L;}
   $("rank").innerHTML=emblem(rk.c,true)+'<span>Bậc '+esc(rk.n)+'</span>';
   const sc=sheetCalc();
   const tt=ACH.find(x=>x.id===profile.title);$("ptitle").hidden=!tt;if(tt)$("ptitle").innerHTML=svgI(tt.i)+esc(tt.n);
@@ -1089,10 +1109,25 @@ document.addEventListener("click",e=>{
 });
 $("importf").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)readImport(f);e.target.value="";});
 $("remt").addEventListener("change",e=>{profile.rem=e.target.value||"";store.saveProfile();renderSettings();toast(profile.rem?"Đã đặt giờ nhắc "+profile.rem:"Đã tắt nhắc trong app");});
-$("name").onclick=()=>{const b=$("name");const inp=document.createElement("input");inp.id="nameinp";inp.value=profile.name;inp.maxLength=40;inp.style.fontFamily="var(--display)";inp.style.fontSize="18px";
-  b.replaceWith(inp);inp.focus();inp.select();
-  const done=()=>{const v=inp.value.trim();if(v&&v!==profile.name){profile.name=v;store.saveProfile();}inp.replaceWith(b);render();};
-  inp.onblur=done;inp.onkeydown=ev=>{if(ev.key==="Enter")inp.blur();if(ev.key==="Escape"){inp.value=profile.name;inp.blur();}};};
+let pAv=null;
+function paintProfile(){$("pavc").innerHTML=pAv?'<img src="'+pAv+'" alt="">':'<span class="num">'+levelOf(totalXP()).L+'</span>';
+  $("pfilel").innerHTML=svgI("up")+(pAv?"Đổi ảnh":"Chọn ảnh");$("pavdel").hidden=!pAv;}
+function openProfile(){pAv=profile.avatar||"";$("pname").value=profile.name;paintProfile();$("psheet").hidden=false;}
+function closeProfile(){$("psheet").hidden=true;pAv=null;}
+$("name").onclick=openProfile;
+$("ringb").addEventListener("click",openProfile);
+$("ringb").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openProfile();}});
+$("psheet").addEventListener("click",e=>{if(e.target.id==="psheet"||e.target.id==="pcancel"){closeProfile();return;}if(e.target.closest("#pavdel")){pAv="";paintProfile();}});
+// crop to a centred square and shrink to 192px so it fits in the profile record
+$("pfile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  if(!/^image\//.test(f.type)){toast("Chọn một file ảnh nhé","neg");return;}
+  const url=URL.createObjectURL(f);const im=new Image();
+  im.onload=()=>{const S=192,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d");const m=Math.min(im.naturalWidth,im.naturalHeight);
+    g.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);
+    let q=.85,d=c.toDataURL("image/jpeg",q);while(d.length>60000&&q>.4){q-=.15;d=c.toDataURL("image/jpeg",q);}pAv=d;paintProfile();};
+  im.onerror=()=>{URL.revokeObjectURL(url);toast("Không đọc được ảnh này","neg");};im.src=url;});
+$("pf").addEventListener("submit",e=>{e.preventDefault();const v=$("pname").value.trim();if(!v){toast("Nhập tên nhân vật","neg");return;}
+  profile.name=v.slice(0,40);profile.avatar=pAv||"";store.saveProfile();closeProfile();render();toast("Đã lưu hồ sơ","pos");});
 let armed=false;
 $("reset").onclick=()=>{const b=$("reset");if(!armed){armed=true;b.textContent="Bấm lần nữa để xác nhận";setTimeout(()=>{armed=false;b.textContent="Xoá nhật ký";},4000);return;}
   armed=false;b.textContent="Xoá nhật ký";store.clearAll();months={};render();toast("Đã xoá toàn bộ nhật ký");};
@@ -1136,7 +1171,7 @@ $("sf").addEventListener("submit",e=>{e.preventDefault();const n=$("sn").value.t
   else{const na={id:uid(),n,x,c:sh.c};if(sh.g)na.g=sh.g;if(sh.i)na.i=sh.i;profile.custom=profile.custom.concat([na]);}
   if(x<0)profile.dq=(profile.dq||[]).filter(d=>d.id!==sh.id);syncActs(profile);store.saveProfile();
   toast((sh.id?"Đã lưu: ":"Đã thêm: ")+n,x>=0?"pos":"neg");closeSheet();render();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("sheet").hidden)closeSheet();$("dqsheet").hidden=true;}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("psheet").hidden)closeProfile();if(!$("sheet").hidden)closeSheet();$("dqsheet").hidden=true;}});
 
 // ---------- focus quest picker ----------
 let dsel=[];
