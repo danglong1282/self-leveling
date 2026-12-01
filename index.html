@@ -357,6 +357,9 @@ details.sub[open] summary{margin-bottom:8px}
 .lv i{width:18px;height:18px;transform:rotate(45deg);border:2px solid rgba(90,210,255,.5);background:var(--bg);transition:.2s}
 .lv.on{color:var(--fg)}.lv.on i{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
 .lv:disabled{cursor:default}
+.dq.main.amt.claimed{opacity:1}.dq.main.amt.claimed .dqt,.dq.main.amt.claimed .ico{opacity:.85}
+.dqr.more{border:1px solid var(--line2);background:rgba(127,227,255,.08);color:var(--gold)!important;min-width:44px;justify-content:center;padding:8px 10px;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+.dqn .tot{color:var(--gold);font-family:var(--mono);font-size:13px;margin-left:4px}
 .dq.main.amt{align-items:flex-start}.dq.main.amt .dqmain{align-items:flex-start}.dq.main.amt .dqt{width:100%}.dq.main.amt .dqr{margin-top:2px}
 .dq.main.one.claimed .ico{background:var(--gold);border-color:var(--gold);color:#03141d;box-shadow:0 0 12px rgba(127,227,255,.6)}
 .dq.main.one.claimed .dqn{color:var(--gold)}
@@ -908,8 +911,10 @@ function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayK
   h+=qs.map(q=>{const pct=Math.min(100,100*q.done/q.t2);const lvl=q.lvl;const tag='<em class="mtag">'+slotName(q.a.id)+'</em>';
     const right=q.claimed?'<span class="dqr got">'+svgI("check")+'</span>':'<span class="dqr num">+'+q.reward+'</span>';
     if(q.kind==="amt"){const am=AMT[q.a.id];
-      return '<div class="dq main amt'+(q.maxed?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><div class="dqmain"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+tag+esc(am[0])+'</span>'+
-        '<span class="lvls"><span class="lfill" style="width:'+(lvl<=0?0:lvl*33.34)+'%"></span>'+[0,1,2].map(i=>'<button type="button" class="lv'+(lvl>=i?" on":"")+'" data-qlv="'+esc(q.a.id)+'" data-i="'+i+'"'+(lvl>=i?" disabled":"")+' aria-label="'+am[i+1]+' '+am[4]+'"><i></i>'+am[i+1]+' '+am[4]+'</button>').join("")+'</span></span></div>'+right+'</div>';}
+      const tot=lvl<0?0:am[lvl+1]+Math.max(0,q.done-1)*am[1];
+      const rgt=lvl===2?'<button type="button" class="dqr more num" data-qlog="'+esc(q.a.id)+'" aria-label="Thêm '+am[1]+' '+am[4]+'">+'+am[1]+'</button>':right;
+      return '<div class="dq main amt'+(q.maxed?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><div class="dqmain"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+tag+esc(am[0])+(tot?' <b class="num tot">'+tot+' '+am[4]+'</b>':'')+'</span>'+
+        '<span class="lvls"><span class="lfill" style="width:'+(lvl<=0?0:lvl*33.34)+'%"></span>'+[0,1,2].map(i=>'<button type="button" class="lv'+(lvl>=i?" on":"")+'" data-qlv="'+esc(q.a.id)+'" data-i="'+i+'"'+(lvl>=i?" disabled":"")+' aria-label="'+am[i+1]+' '+am[4]+'"><i></i>'+am[i+1]+' '+am[4]+'</button>').join("")+'</span></span></div>'+rgt+'</div>';}
     if(q.kind==="one")
       return '<div class="dq main one'+(q.claimed?" claimed":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'"'+(q.claimed?" disabled":"")+'><span class="ico">'+svgI(q.claimed?"check":actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+tag+esc(q.a.n)+'</span></span></button>'+right+'</div>';
     return '<div class="dq main'+(q.tiers[2].got?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'">'+
