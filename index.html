@@ -551,7 +551,7 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
     <div class="win card"><h2>Chỉ số</h2><p class="hint" id="stathint"></p><div class="srows" id="srows"></div>
       <div><button class="btn ghost sm" type="button" id="respec">Phân lại điểm</button></div></div>
     <div class="win card"><h2>Chuyển chức</h2><div id="job"></div></div>
-    <div class="win card"><h2>Cửa hàng <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv">0</b></span></h2><p class="hint">Mỗi 3 XP nhiệm vụ được 1 vàng. Vật phẩm đã mua nằm trong kho, bấm Dùng khi cần.</p><div id="shop"></div></div>
+    <div class="win card"><h2>Cửa hàng <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv">0</b></span></h2><p class="hint">Mỗi 3 XP được 1 vàng, mỗi lần lên cấp thêm 50 vàng. Vật phẩm đã mua nằm trong kho, bấm Dùng khi cần.</p><div id="shop"></div></div>
     <div class="win card"><h2>Nhiệm vụ ẩn <span class="label num" id="hqcount" style="float:right"></span></h2><p class="hint">Hệ thống giấu sẵn những nhiệm vụ bí mật. Làm được thì tự động nhận thưởng.</p><div id="hq"></div></div>
     <div class="win card"><h2>Danh hiệu <span class="label" id="achcount" style="float:right"></span></h2><p class="hint">Chạm vào danh hiệu đã mở để đeo nó dưới tên nhân vật.</p><div class="achs" id="achs"></div></div>
     <div class="win card"><h2>Kỹ năng bị động</h2><p class="hint">Mở khoá khi chỉ số đạt 15, 25 và 40. Mỗi bậc cộng thêm 10% XP cho nhiệm vụ cùng nhóm.</p><div class="perks" id="perks"></div></div>
@@ -860,7 +860,7 @@ function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayK
 const SHOP=[{id:"rest",n:"Vé nghỉ",d:"Nghỉ một ngày mà không đứt chuỗi, không bị giao chuộc lỗi",p:150,i:"moon"},
   {id:"potion",n:"Bình hồi phục",d:"Xoá phần XP bị trừ của lần sập bẫy gần nhất hôm nay",p:60,i:"pill"},
   {id:"x2",n:"Bùa nhân đôi",d:"Nhân đôi XP nhiệm vụ trong 1 giờ",p:120,i:"star"}];
-function goldEarned(){let g=0;for(const e of allEntries())if(e.x>0)g+=e.x;g=Math.floor(g/3);if(profile.cls==="tc")g=Math.floor(g*1.2);return g;}
+function goldEarned(){let g=0;for(const e of allEntries())if(e.x>0)g+=e.x;g=Math.floor(g/3)+LV_GOLD*(levelOf(totalXP()).L-1);if(profile.cls==="tc")g=Math.floor(g*1.2);return g;}
 const gold=()=>Math.max(0,goldEarned()-(profile.spent|0));
 const inv=()=>Object.assign({rest:0,potion:0,x2:0},profile.inv||{});
 function boostLeft(){const b=profile.boost|0;return b>Date.now()?Math.ceil((b-Date.now())/60000):0;}
@@ -1012,10 +1012,12 @@ const SKEYS=Object.keys(STATS),PTS_PER_LV=3,TIERS=[15,25,40];
 const sNeed=L=>40+10*L; // training XP for the next +1 in a stat
 function statXP(){const t={};SKEYS.forEach(k=>t[k]=0);for(const e of allEntries().slice().reverse()){const k=cat(e.c);t[k]=Math.max(0,t[k]+e.x);}return t;}
 function sLevel(xp){let L=0,rest=xp;while(rest>=sNeed(L)){rest-=sNeed(L);L++;}return {L,rest,need:sNeed(L)};}
-const allocOf=()=>{const a=profile.alloc||{};const o={};SKEYS.forEach(k=>o[k]=Math.max(0,a[k]|0));return o;};
+// stats only grow from real training; free point allocation was removed (profile.alloc is ignored)
+const allocOf=()=>{const o={};SKEYS.forEach(k=>o[k]=0);return o;};
+const LV_GOLD=50;
 function sheetCalc(){const xp=statXP(),al=allocOf(),lv=levelOf(totalXP()).L;const st={};
   const cb=capBonus();SKEYS.forEach(k=>{const tr=sLevel(xp[k]);const v=10+tr.L+al[k]+cb[k];st[k]={k,xp:xp[k],tr,al:al[k],v,tier:TIERS.filter(t=>v>=t).length};});
-  const earned=(lv-1)*PTS_PER_LV,spent=SKEYS.reduce((s,k)=>s+al[k],0);
+  const earned=0,spent=SKEYS.reduce((s,k)=>s+al[k],0);
   const power=100+(SKEYS.reduce((s,k)=>s+st[k].v,0)-10*SKEYS.length)*20+(lv-1)*100; // starts at 100
   return {st,lv,earned,spent,free:Math.max(0,earned-spent),power};}
 function reconcileAlloc(){const c=sheetCalc();let over=c.spent-c.earned;if(over<=0)return 0;const al=allocOf();const lost=over;
@@ -1104,8 +1106,8 @@ function overlay(kind,L,gain){
   const r=rankOf(L),o=$("ov"),c=kind==="up"?"#f0c053":"#ef5d50";
   o.style.setProperty("--oc",c);
   o.innerHTML='<div class="rays"></div><div class="ovbox"><div class="k">'+(kind==="up"?"THĂNG CẤP":"HẠ CẤP")+'</div><div class="big num">Cấp '+L+'</div><div class="rank" style="--rk:'+r.c+'">'+emblem(r.c,true)+'<span>'+esc(r.n)+'</span></div><p>'+
-    (kind==="up"?"Bạn mạnh hơn hôm qua. Nhận <b style=\"color:var(--gold)\">+"+(gain||PTS_PER_LV)+" điểm chỉ số</b> để cộng vào bất kỳ chỉ số nào.":"Cạm bẫy vừa kéo bạn xuống. Một nhiệm vụ ngay bây giờ sẽ gỡ lại.")+
-    '</p>'+(kind==="up"?'<div class="srow"><button class="btn ghost" id="ovc">Để sau</button><button class="btn" id="ovgo">Cộng điểm ngay</button></div>':'<button class="btn ghost" id="ovc">Tiếp tục</button>')+'</div>';
+    (kind==="up"?"Ngươi mạnh hơn hôm qua. Nhận <b style=\"color:var(--gold)\">+"+LV_GOLD*Math.max(1,Math.round((gain||PTS_PER_LV)/PTS_PER_LV))+" vàng</b>. Chỉ số thì chỉ tăng nhờ rèn luyện thật.":"Cạm bẫy vừa kéo bạn xuống. Một nhiệm vụ ngay bây giờ sẽ gỡ lại.")+
+    '</p>'+(kind==="up"?'<div class="srow"><button class="btn ghost" id="ovc">Để sau</button><button class="btn" id="ovgo">Xem cửa hàng</button></div>':'<button class="btn ghost" id="ovc">Tiếp tục</button>')+'</div>';
   (kind==="up"?sfx.up:sfx.down)();
   o.hidden=false;const go=$("ovgo");(go||$("ovc")).focus();$("ovc").onclick=()=>{o.hidden=true;};if(go)go.onclick=()=>{o.hidden=true;setView("stats");scrollTo({top:0,behavior:"smooth"});};
   if(kind==="up"){const w=innerWidth,h=innerHeight;for(let i=0;i<3;i++)setTimeout(()=>burst({clientX:w/2,clientY:h/2},null,"#ffdf8a",40),i*180);}
@@ -1222,7 +1224,7 @@ function renderProg(dm){
 }
 function renderStats(c){
   $("pw").textContent=nf(c.power);
-  $("freebox").innerHTML=c.free?'<b class="num">'+c.free+'</b><span>điểm chưa dùng</span>':'<span>Lên cấp để nhận<br>+'+PTS_PER_LV+' điểm chỉ số</span>';
+  $("freebox").innerHTML='<span>Mỗi lần lên cấp<br>+'+LV_GOLD+' vàng</span>';
   $("freebox").classList.toggle("has",!!c.free);
   // radar
   const cx=180,cy=140,R=86,ang=i=>(-90+i*360/SKEYS.length)*Math.PI/180,pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
@@ -1237,12 +1239,12 @@ function renderStats(c){
   g+='<circle cx="'+cx+'" cy="'+cy+'" r="20" fill="#0d1213" stroke="'+(c.free?"#f0c053":"#3a4644")+'" stroke-width="1.5"/>'+
      (c.free?'<path d="M'+(cx-6)+' '+(cy+1)+'l6-7 6 7M'+cx+' '+(cy-5)+'v12" stroke="#f0c053" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':'<text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" class="rv" fill="#8d9a94">'+c.lv+'</text>');
   $("radar").innerHTML=g;
-  $("stathint").textContent=c.free?"Bạn có "+c.free+" điểm. Bấm + bên cạnh chỉ số muốn tăng.":"Mỗi chỉ số = 10 gốc + điểm rèn luyện (từ việc làm hằng ngày) + điểm cộng (nhận "+PTS_PER_LV+" điểm mỗi lần lên cấp).";
+  $("stathint").textContent="Chỉ số chỉ tăng khi ngươi thực sự rèn luyện: làm nhiệm vụ nhóm nào thì chỉ số nhóm đó tăng. Thu phục thói quen cũng cộng thêm.";const cb=capBonus();
   $("srows").innerHTML=SKEYS.map(k=>{const s=c.st[k];return '<div class="srw" style="--cc:'+CATS[k].c+'">'+icon(k)+
-    '<div class="sm"><div class="sn">'+STATS[k].n+(s.tier?' <span class="tierb">'+["","I","II","III"][s.tier]+'</span>':'')+'</div><div class="ss num">Gốc 10 · Rèn luyện +'+s.tr.L+' · Cộng +'+s.al+'</div>'+
+    '<div class="sm"><div class="sn">'+STATS[k].n+(s.tier?' <span class="tierb">'+["","I","II","III"][s.tier]+'</span>':'')+'</div><div class="ss num">Gốc 10 · Rèn luyện +'+s.tr.L+(cb[k]?' · Thu phục +'+cb[k]:'')+'</div>'+
     '<div class="bar sbar"><div style="width:'+(100*s.tr.rest/s.tr.need).toFixed(1)+'%;background:'+CATS[k].c+'"></div></div><div class="ss num">'+s.tr.rest+' / '+s.tr.need+' XP tới +1 rèn luyện</div></div>'+
-    '<b class="sv num">'+s.v+'</b><button type="button" class="plus" data-alloc="'+k+'" '+(c.free?'':'disabled')+' aria-label="Cộng 1 điểm vào '+STATS[k].n+'">+</button></div>';}).join("");
-  $("respec").hidden=!c.spent;
+    '<b class="sv num">'+s.v+'</b></div>';}).join("");
+  $("respec").hidden=true;
   $("perks").innerHTML=SKEYS.map(k=>{const s=c.st[k];const eff=k==="ky"?"+"+s.tier*10+"% XP việc Kỷ luật, giảm "+s.tier*10+"% điểm trừ":"+"+s.tier*10+"% XP việc "+CATS[k].n;
     const nx=TIERS[s.tier];
     return '<div class="pk'+(s.tier?'':' lock')+'" style="--cc:'+CATS[k].c+'">'+icon(k)+'<div class="sm"><div class="sn">'+STATS[k].perk+'</div><div class="ss">'+(s.tier?eff:"Chưa mở khoá")+(nx?' · bậc tiếp ở '+STATS[k].n+' '+nx:' · tối đa')+'</div></div>'+
@@ -1300,7 +1302,7 @@ document.addEventListener("click",e=>{
   const by=e.target.closest("[data-buy]");if(by){buyItem(by.dataset.buy);return;}
   const us=e.target.closest("[data-use]");if(us){useItem(us.dataset.use);return;}
   if(e.target.closest("#jobstart")){profile.job={s:todayKey()};store.saveProfile();toast("Đã nhận thử thách chuyển chức","pos");sfx.good(20);render();return;}
-  const cl=e.target.closest("[data-cls]");if(cl){if(cl.dataset.armed){profile.cls=cl.dataset.cls;store.saveProfile();sfx.up();overlay("up",levelOf(totalXP()).L,0);setTimeout(()=>toast("Chuyển chức thành công: "+CLS[profile.cls].n,"pos"),300);render();}else{document.querySelectorAll("[data-cls]").forEach(b=>delete b.dataset.armed);cl.dataset.armed="1";cl.querySelector("small").textContent="Bấm lần nữa để xác nhận";}return;}
+  const cl=e.target.closest("[data-cls]");if(cl){if(cl.dataset.armed){profile.cls=cl.dataset.cls;store.saveProfile();sfx.up();setTimeout(()=>toast("Chuyển chức thành công: "+CLS[profile.cls].n,"pos"),300);render();}else{document.querySelectorAll("[data-cls]").forEach(b=>delete b.dataset.armed);cl.dataset.armed="1";cl.querySelector("small").textContent="Bấm lần nữa để xác nhận";}return;}
   const qc=e.target.closest("[data-qclaim]");if(qc){claimQuest(qc.dataset.qclaim,e,qc);return;}
   const cb2=e.target.closest("#chestb");if(cb2){claimChest(e,cb2);return;}
   if(e.target.closest("#reroll")||e.target.closest("#mpickky")){openMain();return;}
