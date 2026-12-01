@@ -316,6 +316,15 @@ input,select{font:inherit;background:rgba(0,0,0,.35);color:var(--fg);border:1px 
 .sqh .si{width:14px;height:14px;color:#8fe0d2;align-self:center}.sqh b{font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;color:#8fe0d2;font-size:12px}
 .dq.sq{border-color:rgba(143,224,210,.45);background:linear-gradient(90deg,rgba(143,224,210,.08),rgba(0,0,0,.25))}
 #bside{margin-bottom:4px}
+.qsec{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.qsec b{font-family:var(--display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}.qsec span{font-size:11.5px;color:var(--muted)}
+#sides .qsec{margin-top:12px}#sides .qsec b{color:#8fe0d2}#sides:empty{display:none}
+.mtag{font-style:normal;font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cc);margin-right:6px}
+.dq.main .dqn{white-space:normal}
+.mpick{display:flex;flex-direction:column;gap:5px;margin-bottom:6px}
+.mopt{display:flex;align-items:center;gap:10px;text-align:left;padding:7px 8px;border:1px solid var(--line);border-radius:3px;background:rgba(0,0,0,.2);color:var(--fg);font-size:13.5px}
+.mopt .ico{width:28px;height:28px;flex:none;color:var(--cc);background:color-mix(in srgb,var(--cc) 12%,transparent);border:1px solid color-mix(in srgb,var(--cc) 30%,transparent)}.mopt .ico .si{width:15px;height:15px}
+.mopt.on{border-color:var(--cc);box-shadow:inset 3px 0 0 var(--cc);background:color-mix(in srgb,var(--cc) 8%,transparent)}
+#mbody{max-height:58vh;overflow:auto;margin:0 -4px;padding:0 4px}
 .qsub{margin:-2px 0 10px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.qsub .si{width:14px;height:14px;color:var(--gold)}.qsub b{color:var(--fg)}
 .boostb{display:inline-flex;align-items:center;gap:4px;color:#1a1405;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:3px;padding:1px 6px;font-family:var(--display);font-weight:700;font-size:11.5px}.boostb .si{color:#1a1405}
 .qbar{position:relative;overflow:visible}.qbar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.35);border-radius:1px}
@@ -504,12 +513,13 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
   </div>
 
   <div class="win quest" id="quest">
-    <div class="top"><h2>Chỉ tiêu ngày</h2><span class="num" id="qreset"></span></div>
+    <div class="top"><h2>Nhiệm vụ hằng ngày</h2><span class="num" id="qreset"></span></div>
     <p class="qsub" id="qsub"></p>
     <div class="sysq" id="sysq"></div>
     <div class="dqs" id="dqs"></div>
     <div class="chest" id="chest"></div>
-    <div class="qfoot"><p>Không đạt đủ thì hôm sau phải làm nhiệm vụ chuộc lỗi.</p><button class="btn ghost sm" type="button" id="reroll"></button></div>
+    <div class="dqs" id="sides"></div>
+    <div class="qfoot"><p>Làm quá chỉ tiêu nhiệm vụ chính (150%, 200%) được thưởng thêm.</p><button class="btn ghost sm" type="button" id="reroll"></button></div>
   </div>
 
   <div class="tabs" role="tablist">
@@ -593,6 +603,14 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
 </div>
 <div class="toasts" id="toasts"></div>
 <div class="ov" id="ov" hidden></div>
+<div class="ov sheetov" id="msheet" hidden>
+  <div class="win sheetbox">
+    <h2>Nhiệm vụ chính</h2>
+    <p class="hint">Ba nhiệm vụ cố định mỗi ngày. Chọn một việc cho mỗi mảng.</p>
+    <div id="mbody"></div>
+    <div class="srow"><span style="flex:1"></span><button class="btn ghost" type="button" id="mcancel">Huỷ</button><button class="btn" type="button" id="msave">Lưu</button></div>
+  </div>
+</div>
 <div class="ov sheetov" id="psheet" hidden>
   <form class="win sheetbox" id="pf" autocomplete="off">
     <h2>Hồ sơ nhân vật</h2>
@@ -748,15 +766,31 @@ const TRAIN_BY={};TRAIN.forEach(t=>TRAIN_BY[t.id]=t);
 const BODY=["tr_push","tr_squat","tr_core","tr_run"],GROW=["tr_deep","tr_skill","tr_med","tr_jrn"];
 const findAct=id=>TRAIN_BY[id]||SYS_BY[id]||profile.acts.find(x=>x.id===id);
 function chunksAt(t,L){return Math.round(t.lo+(t.hi-t.lo)*Math.min(1,(Math.max(1,L)-1)/29));}
-function genDaily(k){const L=levelOf(totalXP()).L;const di=dayIdx(new Date(k+"T00:00:00"));
-  const ids=[BODY[((di%4)+4)%4],"tr_read",GROW[(((di+hashStr(k)%2)%4)+4)%4]];
-  return ids.map(id=>{const t=TRAIN_BY[id],c=chunksAt(t,L);return {id,t:c,r:Math.max(10,Math.min(60,Math.round(t.x*c*.6)+8))};});}
+// main quests: three fixed slots the player sets once (body, mind, discipline); side quests rotate daily from the board
+const MAIN_SLOTS=[{k:"the",n:"Thể lực",def:"q_trn"},{k:"tri",n:"Trí lực",def:"q_red"},{k:"ky",n:"Kỷ luật",def:null}];
+const mainOf=()=>Object.assign({the:"q_trn",tri:"q_red",ky:null},profile.main||{});
+const mainT=a=>a.x<=3&&a.g?a.g:1;
+function genMain(){const m=mainOf();return MAIN_SLOTS.map(sl=>m[sl.k]&&SYS_BY[m[sl.k]]?m[sl.k]:null).filter(Boolean).map(id=>{const a=SYS_BY[id],t=mainT(a);return {id,t,r:Math.max(15,Math.min(60,Math.round(a.x*t*.8)+10))};});}
+function genSide(k){const mids=new Set(Object.values(mainOf()));const good=profile.acts.filter(a=>a.x>0&&!mids.has(a.id));if(!good.length)return [];
+  const L=levelOf(totalXP()).L,n=Math.min(good.length,L>=10?3:2),t0=day0(new Date()).getTime(),xp={};SKEYS.forEach(c=>xp[c]=0);
+  for(const e of allEntries().slice().reverse()){if(e.t>=t0)break;const c=cat(e.c);xp[c]=Math.max(0,xp[c]+e.x);}
+  const cats=SKEYS.filter(c=>good.some(a=>cat(a.c)===c)).sort((a,b)=>(xp[a]-xp[b])||(hashStr(a+k)-hashStr(b+k)));
+  const pick=[],used=new Set();let round=0;
+  while(pick.length<n&&round<6){for(const c of cats){if(pick.length>=n)break;const pool=good.filter(a=>cat(a.c)===c&&!used.has(a.id));if(!pool.length)continue;const a=pool[hashStr(k+c+round)%pool.length];used.add(a.id);pick.push(a);}round++;}
+  return pick.map(a=>{const t=a.g?Math.max(1,Math.round(a.g*quotaScale(L))):1;return {id:a.id,t,r:Math.max(5,Math.min(30,Math.round(a.x*t*.5)+5))};});}
+function sideQuests(){const d=profile.daily;if(!d||d.d!==todayKey()||!d.side)return [];const cnt=dayCounts(d.d);
+  return d.side.map(q=>{const a=findAct(q.id);if(!a)return null;const done=cnt[q.id]||0;return {a,target:q.t,reward:q.r,done,claimed:hasEntry("sq:"+q.id,d.d)};}).filter(Boolean);}
+function claimSide(id,ev,btn){const q=sideQuests().find(x=>x.a.id===id);if(!q||q.claimed||q.done<q.target)return;addBonus("sq:"+id,"Nhiệm vụ phụ: "+q.a.n,q.reward,q.a.c,ev,btn);}
+// main slot picker
+let msel=null;
+function openMain(){msel=mainOf();paintMain();$("msheet").hidden=false;}
+function paintMain(){$("mbody").innerHTML=MAIN_SLOTS.map(sl=>'<div class="label">'+sl.n+'</div><div class="mpick">'+SYS.filter(a=>a.c===sl.k&&a.x>0).map(a=>'<button type="button" class="mopt'+(msel[sl.k]===a.id?" on":"")+'" data-mslot="'+sl.k+'" data-mid="'+a.id+'" style="--cc:'+CATS[sl.k].c+'"><span class="ico">'+svgI(actIcon(a))+'</span><span>'+esc(a.n)+'</span></button>').join("")+'</div>').join("");}
 const isRest=k=>(profile.rests||[]).includes(k);
 function quotaState(q,cnt,k){const a=findAct(q.id)||{id:q.id,n:"Nhiệm vụ",x:1,c:"ky"};const done=cnt[q.id]||0;
   const t1=Math.ceil(q.t*1.5),t2=q.t*2,half=Math.ceil(q.r/2);
   const tiers=[{key:"dq:",need:q.t,x:q.r},{key:"dq1:",need:t1,x:half},{key:"dq2:",need:t2,x:half}].map(ti=>({...ti,got:hasEntry(ti.key+q.id,k),ok:done>=ti.need}));
   return {a,target:q.t,t1,t2,reward:q.r,done,claimed:tiers[0].got,tiers,pending:tiers.filter(ti=>ti.ok&&!ti.got)};}
-function dailyQuests(){const d=profile.daily;if(!d||d.d!==todayKey())return [];const cnt=dayCounts(d.d);return d.q.map(q=>quotaState(q,cnt,d.d));}
+function dailyQuests(){const d=profile.daily;if(!d||d.d!==todayKey()||!d.q)return [];const cnt=dayCounts(d.d);return d.q.map(q=>quotaState(q,cnt,d.d));}
 function dayComplete(k,qs){if(isRest(k))return true;if(!qs||!qs.length)return false;const cnt=dayCounts(k);return qs.every(q=>(cnt[q.id]||0)>=q.t);}
 function claimQuest(id,ev,btn){const q=dailyQuests().find(x=>x.a.id===id);if(!q||!q.pending.length)return;
   const lab=["","Vượt chỉ tiêu: ","Đột phá: "];q.pending.forEach((ti,i)=>{const lvl=q.tiers.indexOf(ti);addBonus(ti.key+id,(lvl?lab[lvl]:"Chỉ tiêu: ")+q.a.n,ti.x,q.a.c,i?null:ev,i?null:btn,true);});
@@ -778,12 +812,13 @@ function gameTick(){if(ticking||!monthsReady||store.kind==="pending")return;tick
   if(pen&&pen.d<tk){if(!dayComplete(pen.d,pen.q)&&!hasEntry("pen:"+pen.d)){const x=penX(L);addSys("pen:"+pen.d,"Hình phạt: bỏ dở nhiệm vụ chuộc lỗi",x,"ky");setTimeout(()=>{sfx.bad(40);toast("Hệ thống trừng phạt: "+x+" XP vì bỏ dở nhiệm vụ chuộc lỗi","neg");},800);}
     profile.pen=null;dirty=true;}
   const prev=profile.daily;
-  if(!prev||prev.d!==tk||prev.v!==2){
-    if(prev&&prev.d<tk&&prev.v===2&&prev.q&&prev.q.length){const ok=dayComplete(prev.d,prev.q);if(ok&&!profile.dh[prev.d])profile.dh[prev.d]=1;
+  if(!prev||prev.d!==tk||prev.v!==3){
+    if(prev&&prev.d<tk&&prev.v>=2&&prev.q&&prev.q.length){const ok=dayComplete(prev.d,prev.q);if(ok&&!profile.dh[prev.d])profile.dh[prev.d]=1;
       const yd=new Date();yd.setDate(yd.getDate()-1);
       if(!ok&&prev.d===dayKey(yd)){const cnt=dayCounts(prev.d);const miss=prev.q.filter(q=>(cnt[q.id]||0)<q.t).map(q=>({id:q.id,t:Math.ceil(q.t*1.5)}));
-        if(miss.length){profile.pen={d:tk,q:miss};setTimeout(()=>{sfx.bad(20);toast("Chưa đủ chỉ tiêu hôm qua. Nhiệm vụ chuộc lỗi đã được giao","neg");},600);}}}
-    profile.daily={d:tk,v:2,q:genDaily(tk)};dirty=true;}
+        if(miss.length){profile.pen={d:tk,q:miss};setTimeout(()=>{sfx.bad(20);toast("Hôm qua chưa xong nhiệm vụ chính. Nhiệm vụ chuộc lỗi đã được giao","neg");},600);}}}
+    profile.daily={d:tk,v:3,q:genMain(),side:genSide(tk)};dirty=true;}
+  else{const want=genMain().map(q=>q.id).join(),have=(prev.q||[]).map(q=>q.id).join();if(want!==have){prev.q=genMain();dirty=true;}}
   const qs=dailyQuests();if(qs.length&&!profile.dh[tk]&&dayComplete(tk,profile.daily.q)){profile.dh[tk]=1;dirty=true;}
   if(qs.length&&profile.dh[tk]!==2&&qs.every(q=>q.done>=q.t2)){profile.dh[tk]=2;dirty=true;}
   const ks=Object.keys(profile.dh).sort();if(ks.length>90){ks.slice(0,ks.length-90).forEach(k=>delete profile.dh[k]);}
@@ -793,9 +828,9 @@ function gameTick(){if(ticking||!monthsReady||store.kind==="pending")return;tick
 }finally{ticking=false;}if(dirty)store.saveProfile();}
 function quotaStreak(){let s=0;const d=new Date();const dh=profile.dh||{};if(!dh[dayKey(d)]&&!isRest(dayKey(d)))d.setDate(d.getDate()-1);
   while(dh[dayKey(d)]||isRest(dayKey(d))){s++;d.setDate(d.getDate()-1);}return s;}
-function renderQuests(){const qs=dailyQuests();const tk=todayKey();
+function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayKey();
   const now=new Date(),mid=new Date(now);mid.setHours(24,0,0,0);const mins=Math.round((mid-now)/60000);
-  $("qreset").textContent="Làm mới sau "+Math.floor(mins/60)+"g "+pad(mins%60)+"p";$("reroll").hidden=true;
+  $("qreset").textContent="Làm mới sau "+Math.floor(mins/60)+"g "+pad(mins%60)+"p";$("reroll").hidden=false;$("reroll").innerHTML=svgI("edit")+"Đổi nhiệm vụ chính";
   const pen=profile.pen&&profile.pen.d===tk?profile.pen:null;let ph="";
   if(pen){const cnt=dayCounts(tk);const ok=pen.q.every(q=>(cnt[q.id]||0)>=q.t);
     ph='<div class="redeem'+(ok?" done":"")+'"><div class="penh">'+svgI("skull")+'<b>Nhiệm vụ chuộc lỗi</b><span>'+(ok?"Đã chuộc lỗi":"Hạn chót 0h · bỏ dở: "+penX(levelOf(totalXP()).L)+" XP")+'</span></div>'+
@@ -803,18 +838,22 @@ function renderQuests(){const qs=dailyQuests();const tk=todayKey();
   $("sysq").innerHTML=ph;
   const rest=isRest(tk),strk=quotaStreak();
   $("qsub").innerHTML=(rest?svgI("moon")+"Hôm nay dùng vé nghỉ. Chuỗi vẫn được giữ.":svgI("flame")+"Chuỗi hoàn thành <b class=\"num\">"+strk+"</b> ngày")+(boostLeft()?' · <span class="boostb">'+svgI("star")+'x2 XP còn '+boostLeft()+'p</span>':'');
-  if(!qs.length){$("dqs").innerHTML='<p class="hint">Nhận ít nhất một nhiệm vụ trong Bảng NV để hệ thống giao chỉ tiêu.</p>';$("chest").innerHTML="";$("chest").className="chest";return;}
-  $("dqs").innerHTML=qs.map(q=>{const pct=Math.min(100,100*q.done/q.t2);const lvl=q.done>=q.t2?2:q.done>=q.t1?1:q.done>=q.target?0:-1;
-    const pend=q.pending.reduce((s,t)=>s+t.x,0);
-    return '<div class="dq'+(pend?" ready":q.tiers[2].got?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'">'+
-      '<button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" aria-label="Ghi lại '+esc(q.a.n)+'"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+esc(q.a.qn||q.a.n)+' <b class="num">'+(q.a.u?q.target*q.a.u+' '+q.a.un:'× '+q.target)+'</b>'+'</span>'+
-      '<span class="dqbar qbar"><i style="width:'+pct+'%"></i><u style="left:50%"></u><u style="left:75%"></u></span><span class="dqc num">'+(q.a.u?q.done*q.a.u+'/'+q.target*q.a.u:q.done+'/'+q.target)+(lvl===2?' <em class="tag2">ĐỘT PHÁ</em>':lvl===1?' <em class="tag1">VƯỢT</em>':'')+'</span></span></button>'+
-      (pend?'<button type="button" class="dqr claim" data-qclaim="'+esc(q.a.id)+'">Nhận +'+pend+'</button>':q.claimed?'<span class="dqr got">'+svgI("check")+(q.tiers[2].got?"Tối đa":"Đã nhận")+'</span>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join("")+
-    '<p class="qnote">Làm xong một phần thì chạm vào chỉ tiêu, ví dụ mỗi 10 cái chống đẩy chạm một lần. Vượt 150% thưởng thêm, đạt 200% là Đột phá.</p>';
+  const m=mainOf(),slotName=id=>{const sl=MAIN_SLOTS.find(x=>m[x.k]===id);return sl?sl.n:"";};
+  let h='<div class="qsec"><b>Nhiệm vụ chính</b><span>Cố định mỗi ngày · bỏ lỡ phải chuộc lỗi</span></div>';
+  h+=qs.map(q=>{const pct=Math.min(100,100*q.done/q.t2);const lvl=q.done>=q.t2?2:q.done>=q.t1?1:q.done>=q.target?0:-1;const pend=q.pending.reduce((s,t)=>s+t.x,0);
+    return '<div class="dq main'+(pend?" ready":q.tiers[2].got?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'">'+
+      '<button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" aria-label="Ghi lại '+esc(q.a.n)+'"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn"><em class="mtag">'+slotName(q.a.id)+'</em>'+esc(q.a.n)+(q.target>1?' <b class="num">× '+q.target+'</b>':'')+'</span>'+
+      '<span class="dqbar qbar"><i style="width:'+pct+'%"></i><u style="left:50%"></u><u style="left:75%"></u></span><span class="dqc num">'+q.done+'/'+q.target+(lvl===2?' <em class="tag2">ĐỘT PHÁ</em>':lvl===1?' <em class="tag1">VƯỢT</em>':'')+'</span></span></button>'+
+      (pend?'<button type="button" class="dqr claim" data-qclaim="'+esc(q.a.id)+'">Nhận +'+pend+'</button>':q.claimed?'<span class="dqr got">'+svgI("check")+(q.tiers[2].got?"Tối đa":"Đã nhận")+'</span>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join("");
+  if(!m.ky)h+='<button type="button" class="dqempty" id="mpickky">'+svgI("shield")+'<span><b>Chọn nhiệm vụ Kỷ luật</b><small>Ví dụ: Dậy ngay khi báo thức kêu, Ngủ trước 23h, Làm việc khó nhất trước 12h</small></span></button>';
+  $("dqs").innerHTML=h;
   const nClaimed=qs.filter(q=>q.claimed).length,chestGot=hasEntry("dq:chest",tk),need=qs.length,cx=CHEST_XP+5*need;
-  $("chest").innerHTML='<svg class="si chestic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2M10 10v3h4v-3"/></svg><span class="cht">Rương thưởng<small>Đạt cả '+need+' chỉ tiêu</small></span><span class="pips">'+qs.map((q,i)=>'<i class="'+(i<nClaimed?"on":"")+'"></i>').join("")+'</span>'+
-    (chestGot?'<span class="dqr got">'+svgI("check")+'Đã mở</span>':nClaimed>=need?'<button type="button" class="dqr claim" id="chestb">Mở +'+cx+'</button>':'<span class="dqr num">+'+cx+' XP</span>');
-  $("chest").className="chest"+(chestGot?" claimed":nClaimed>=need?" ready":"");
+  $("chest").innerHTML=need?'<svg class="si chestic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2M10 10v3h4v-3"/></svg><span class="cht">Rương thưởng<small>Xong cả '+need+' nhiệm vụ chính</small></span><span class="pips">'+qs.map((q,i)=>'<i class="'+(i<nClaimed?"on":"")+'"></i>').join("")+'</span>'+
+    (chestGot?'<span class="dqr got">'+svgI("check")+'Đã mở</span>':nClaimed>=need?'<button type="button" class="dqr claim" id="chestb">Mở +'+cx+'</button>':'<span class="dqr num">+'+cx+' XP</span>'):"";
+  $("chest").className="chest"+(chestGot?" claimed":need&&nClaimed>=need?" ready":"");
+  $("sides").innerHTML=side.length?'<div class="qsec"><b>Nhiệm vụ phụ</b><span>Đổi mỗi ngày · không bắt buộc</span></div>'+side.map(q=>{const ok=q.done>=q.target;
+    return '<div class="dq side'+(q.claimed?" claimed":ok?" ready":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" '+(q.claimed?"disabled":"")+'><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+esc(q.a.n)+(q.target>1?' <b class="num">× '+q.target+'</b>':'')+'</span><span class="dqbar"><i style="width:'+Math.min(100,100*q.done/q.target)+'%"></i></span><span class="dqc num">'+Math.min(q.done,q.target)+'/'+q.target+'</span></span></button>'+
+      (q.claimed?'<span class="dqr got">'+svgI("check")+'Đã nhận</span>':ok?'<button type="button" class="dqr claim" data-sclaim="'+esc(q.a.id)+'">Nhận +'+q.reward+'</button>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join(""):"";
 }
 
 // ---------- gold, shop and inventory ----------
@@ -860,8 +899,8 @@ function renderJob(sc){const el=$("job");const L=sc.lv;
   if(profile.cls){const k=profile.cls;el.innerHTML='<div class="jobc on" style="--cc:'+CATS[k].c+'"><span class="ico">'+svgI(CLS[k].i)+'</span><span class="bt"><b>'+CLS[k].n+'</b><small>'+clsDesc(k)+'</small></span></div>';return;}
   if(L<JOB_LV){el.innerHTML='<p class="hint">Mở khoá ở Cấp '+JOB_LV+'. Vượt qua thử thách để chọn một nghề, mỗi nghề có kỹ năng riêng.</p><div class="jobs">'+SKEYS.map(k=>'<span class="jobt" style="--cc:'+CATS[k].c+'">'+svgI(CLS[k].i)+CLS[k].n+'</span>').join("")+'</div>';return;}
   const j=profile.job;
-  if(!j){el.innerHTML='<p class="hint">Thử thách: đạt đủ Chỉ tiêu ngày '+JOB_DAYS+' trong '+JOB_WIN+' ngày liên tiếp.</p><button class="btn" type="button" id="jobstart">'+svgI("target")+'Nhận thử thách</button>';return;}
-  if(!j.done){const ds=jobDays();const n=ds.filter(d=>d.ok).length;el.innerHTML='<p class="hint">Đạt đủ Chỉ tiêu ngày <b class="num">'+n+'/'+JOB_DAYS+'</b> ngày. Hạn chót '+ds[ds.length-1].k.split("-").reverse().slice(0,2).join("/")+'.</p><div class="jdays">'+ds.map(d=>'<i class="'+(d.ok?"on":d.future?"fut":"")+'"></i>').join("")+'</div>';return;}
+  if(!j){el.innerHTML='<p class="hint">Thử thách: hoàn thành nhiệm vụ chính '+JOB_DAYS+' trong '+JOB_WIN+' ngày liên tiếp.</p><button class="btn" type="button" id="jobstart">'+svgI("target")+'Nhận thử thách</button>';return;}
+  if(!j.done){const ds=jobDays();const n=ds.filter(d=>d.ok).length;el.innerHTML='<p class="hint">Xong nhiệm vụ chính <b class="num">'+n+'/'+JOB_DAYS+'</b> ngày. Hạn chót '+ds[ds.length-1].k.split("-").reverse().slice(0,2).join("/")+'.</p><div class="jdays">'+ds.map(d=>'<i class="'+(d.ok?"on":d.future?"fut":"")+'"></i>').join("")+'</div>';return;}
   const top=SKEYS.slice().sort((a,b)=>sc.st[b].v-sc.st[a].v).slice(0,2);
   el.innerHTML='<p class="hint">Thử thách hoàn thành. Hệ thống đề xuất nghề theo 2 chỉ số mạnh nhất của ngươi. Chọn một (không đổi lại được):</p>'+top.map(k=>'<button type="button" class="jobc" data-cls="'+k+'" style="--cc:'+CATS[k].c+'"><span class="ico">'+svgI(CLS[k].i)+'</span><span class="bt"><b>'+CLS[k].n+'</b><small>'+clsDesc(k)+'</small></span></button>').join("");}
 
@@ -873,7 +912,7 @@ const HQ=[
  {id:"owl",n:"Cú đêm hoàn lương",d:"14 ngày liền không thức quá 0h",x:150},
  {id:"book",n:"Mọt sách",d:"Đọc sách 100 lần",x:150},
  {id:"back",n:"Trở lại chiến trường",d:"Quay lại sau ít nhất 3 ngày vắng mặt",x:50},
- {id:"break",n:"Phá giới hạn",d:"Đột phá tất cả chỉ tiêu trong một ngày",x:150},
+ {id:"break",n:"Phá giới hạn",d:"Đột phá cả 3 nhiệm vụ chính trong một ngày",x:150},
  {id:"pure",n:"Ngày thanh tịnh",d:"Ít nhất 10 lần làm nhiệm vụ và không sập bẫy nào trong một ngày",x:80}];
 function hqCtx(){const days={},ch=chrono();let reads=0;const wake=new Set();let gap=false,prev=null;
   for(const e of ch){if(isBonus(e))continue;const d=new Date(e.t),k=dayKey(d);const o=days[k]||(days[k]={g:0,b:0,c:new Set(),a:{}});
@@ -898,7 +937,7 @@ function renderHidden(){const got=HQ.filter(h=>hasEntry("hq:"+h.id));$("hqcount"
 // ---------- system quest catalog: the system sets the XP, players only choose which ones to accept ----------
 // [id, name, xp, group, daily goal, icon]
 const SYS=[
-  ["q_wat","Uống 1 cốc nước",2,"the",8,"water"],["q_mov","Đi bộ 1.000 bước",3,"the",8,"steps"],["q_trn","Tập thể dục 30 phút",25,"the",0,"dumbbell"],
+  ["q_wat","Uống 1 cốc nước",2,"the",8,"water"],["q_mov","Đi bộ 1.000 bước",3,"the",8,"steps"],["q_trn","Vận động 30 phút",25,"the",0,"dumbbell"],
   ["q_eat","Ăn 1 phần rau hoặc trái cây",3,"the",5,"apple"],["q_str","Giãn cơ 5 phút",3,"the",2,"stretch"],
   ["q_red","Đọc 5 trang sách",5,"tri",6,"book"],["q_lrn","Học tập trung 25 phút",10,"tri",4,"timer"],["q_new","Học 5 từ vựng mới",5,"tri",2,"lang"],
   ["q_brt","Hít thở sâu 1 phút",2,"tam",5,"breath"],["q_med","Thiền 5 phút",5,"tam",2,"lotus"],["q_jrn","Viết 3 điều biết ơn",5,"tam",1,"pen"],["q_out","Ra ngoài nắng 10 phút",3,"tam",2,"sun"],
@@ -913,7 +952,7 @@ const SYS=[
   ["t_buy","Mua đồ ngoài kế hoạch",-15,"tc",0,"cart"],["t_dl","Trễ deadline",-20,"tc",0,"briefcase"]
 ].map(r=>{const o={id:r[0],n:r[1],x:r[2],c:r[3],i:r[5],sys:1};if(r[4])o.g=r[4];return o;});
 const SYS_BY={};SYS.forEach(a=>SYS_BY[a.id]=a);
-const SYS_DESC={q_hrd:"Việc ngại nhất trong danh sách hôm nay",q_lrn:"25 phút không mở điện thoại",t_scr:"Mỗi 15 phút lướt không chủ đích",q_sav:"Hoặc chuyển vào tài khoản tiết kiệm"};
+const SYS_DESC={q_trn:"Chạy, tập gym, đạp xe, chơi thể thao...",q_hrd:"Việc ngại nhất trong danh sách hôm nay",q_lrn:"25 phút không mở điện thoại",t_scr:"Mỗi 15 phút lướt không chủ đích",q_sav:"Hoặc chuyển vào tài khoản tiết kiệm"};
 // self-set quests: the player names it, the system prices it by difficulty
 const TIERS_GOOD=[["Dễ",3],["Vừa",8],["Khó",20]],TIERS_BAD=[["Nhẹ",5],["Vừa",15],["Nặng",30]],MAX_CUSTOM=12;
 const tierX=(sign,t)=>sign*(sign>0?TIERS_GOOD:TIERS_BAD)[Math.max(0,Math.min(2,t|0))][1];
@@ -986,8 +1025,8 @@ function allocate(k){const c=sheetCalc();if(!c.free){toast("Chưa có điểm ch
 const nf=n=>n.toLocaleString("vi-VN");
 
 // ---------- storage ----------
-const PROF_KEYS=["name","on","custom","v","alloc","dq","title","rem","avatar","daily","pen","dh","inv","spent","boost","rests","cls","job","cap"];
-const GAME_KEYS=["daily","pen","dh","inv","spent","boost","rests","cls","job","cap"];
+const PROF_KEYS=["name","on","custom","v","alloc","dq","title","rem","avatar","main","daily","pen","dh","inv","spent","boost","rests","cls","job","cap"];
+const GAME_KEYS=["main","daily","pen","dh","inv","spent","boost","rests","cls","job","cap"];
 function profDoc(){return {name:profile.name,on:profile.on||[],custom:profile.custom||[],v:profile.v||5,alloc:profile.alloc||{},dq:profile.dq||[],title:profile.title||"",rem:profile.rem||"",avatar:profile.avatar||"",...Object.fromEntries(GAME_KEYS.map(k=>[k,profile[k]==null?null:profile[k]]))};}
 function profFrom(d){d=d||{};const p={name:String(d.name||"Người chơi").slice(0,40),acts:Array.isArray(d.acts)?d.acts.map(a=>({...a})):[],v:d.v||0,
   on:Array.isArray(d.on)?d.on.filter(x=>typeof x==="string"):undefined,custom:Array.isArray(d.custom)?d.custom.filter(a=>a&&a.n&&typeof a.x==="number").map(a=>({...a})):[],
@@ -1264,7 +1303,8 @@ document.addEventListener("click",e=>{
   const cl=e.target.closest("[data-cls]");if(cl){if(cl.dataset.armed){profile.cls=cl.dataset.cls;store.saveProfile();sfx.up();overlay("up",levelOf(totalXP()).L,0);setTimeout(()=>toast("Chuyển chức thành công: "+CLS[profile.cls].n,"pos"),300);render();}else{document.querySelectorAll("[data-cls]").forEach(b=>delete b.dataset.armed);cl.dataset.armed="1";cl.querySelector("small").textContent="Bấm lần nữa để xác nhận";}return;}
   const qc=e.target.closest("[data-qclaim]");if(qc){claimQuest(qc.dataset.qclaim,e,qc);return;}
   const cb2=e.target.closest("#chestb");if(cb2){claimChest(e,cb2);return;}
-  if(e.target.closest("#reroll")||e.target.closest("#dqpick")){openDqSheet();return;}
+  if(e.target.closest("#reroll")||e.target.closest("#mpickky")){openMain();return;}
+  const scl=e.target.closest("[data-sclaim]");if(scl){claimSide(scl.dataset.sclaim,e,scl);return;}
   const ds=e.target.closest("#dayseg button");if(ds){dayOff=+ds.dataset.d;render();return;}
   const bb=e.target.closest("#bossb");if(bb){claimBoss(e,bb);return;}
   const ac=e.target.closest("[data-ach]");if(ac){if(ac.getAttribute("aria-disabled")){toast("Chưa mở khoá: "+ac.querySelector("small").textContent);return;}const id=ac.dataset.ach;profile.title=profile.title===id?"":id;store.saveProfile();render();toast(profile.title?"Đã đeo danh hiệu":"Đã gỡ danh hiệu");return;}
@@ -1296,6 +1336,9 @@ function closeProfile(){$("psheet").hidden=true;pAv=null;}
 $("name").onclick=openProfile;
 $("ringb").addEventListener("click",openProfile);
 $("ringb").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openProfile();}});
+$("msheet").addEventListener("click",e=>{if(e.target.id==="msheet"||e.target.id==="mcancel"){$("msheet").hidden=true;return;}
+  const o=e.target.closest("[data-mslot]");if(o){msel[o.dataset.mslot]=o.dataset.mid;paintMain();return;}
+  if(e.target.id==="msave"){profile.main={...msel};store.saveProfile();$("msheet").hidden=true;render();toast("Đã lưu nhiệm vụ chính","pos");}});
 $("psheet").addEventListener("click",e=>{if(e.target.id==="psheet"||e.target.id==="pcancel"){closeProfile();return;}if(e.target.closest("#pavdel")){pAv="";paintProfile();}});
 // crop to a centred square and shrink to 192px so it fits in the profile record
 $("pfile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
