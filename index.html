@@ -679,6 +679,9 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 #nextr>span{display:inline-flex;align-items:center;gap:4px;line-height:1}
 #nextr .goldm .si{width:14px;height:14px;display:block}
 #nextr .nsep{width:3px;height:3px;border-radius:50%;background:var(--muted);opacity:.7}
+
+.cut{display:none!important}
+#ptitle{display:none!important}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -746,7 +749,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
     <p class="sidehint good" id="sidehint" hidden></p>
     <div class="chips filt" id="filt" hidden></div>
     <div class="tiles" id="tiles" hidden></div>
-    <div class="win card" data-col="log"><h2 class="colh" role="button" tabindex="0"><span id="logtitle">Nhật ký hành trình</span> <span class="label" id="tcount"></span></h2><ul class="log" id="tlog"></ul></div>
+    <div class="win card cut" data-col="log"><h2 class="colh" role="button" tabindex="0"><span id="logtitle">Nhật ký hành trình</span> <span class="label" id="tcount"></span></h2><ul class="log" id="tlog"></ul></div>
   </section>
 
   <section id="v-stats" hidden>
@@ -756,10 +759,10 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
     </div>
     <div class="win card"><h2>Chỉ số</h2><p class="hint" id="stathint"></p><div class="srows" id="srows"></div>
       <div><button class="btn ghost sm" type="button" id="respec">Phân lại điểm</button></div></div>
-    <div class="win card"><h2>Nghề</h2><div id="job"></div></div>
-    <div class="win card"><h2>Cửa hàng <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv">0</b></span></h2><div id="shop"></div></div>
+    <div class="win card cut"><h2>Nghề</h2><div id="job"></div></div>
+    <div class="win card cut"><h2>Cửa hàng <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv">0</b></span></h2><div id="shop"></div></div>
     <div class="win card"><h2>Phòng trưng bày <span class="label num" id="trocount" style="float:right"></span></h2><div class="trog" id="trophies"></div></div>
-    <div class="win card"><h2>Thành tựu</h2>
+    <div class="win card cut"><h2>Thành tựu</h2>
       <details class="sub"><summary><b>Nhiệm vụ ẩn</b><span class="label num" id="hqcount"></span></summary><p class="hint">Những nhiệm vụ bí mật. Làm được thì tự động nhận thưởng.</p><div id="hq"></div></details>
       <details class="sub"><summary><b>Danh hiệu</b><span class="label num" id="achcount"></span></summary><p class="hint">Chạm vào danh hiệu đã mở để đeo nó dưới tên nhân vật.</p><div class="achs" id="achs"></div></details>
     </div>
@@ -769,9 +772,9 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
   <section id="v-prog" hidden>
     <div class="win card"><h2>Tổng kết tuần này</h2><div id="weekly"></div></div>
     <div class="win card"><h2>Lịch hoạt động</h2><div id="heat"></div></div>
-    <div class="win card"><h2>Thu phục thói quen</h2><p class="hint">Tránh một cạm bẫy 30 ngày liền để thu phục nó. Thói quen đã thu phục cộng vĩnh viễn +2 vào chỉ số cùng nhóm.</p><div id="cleanlist"></div></div>
-    <div class="win card"><h2>XP 14 ngày qua</h2><div id="chart"></div></div>
-    <div class="win card"><h2>Bậc hạng</h2><div class="ranks" id="ranks"></div></div>
+    <div class="win card cut"><h2>Thu phục thói quen</h2><p class="hint">Tránh một cạm bẫy 30 ngày liền để thu phục nó. Thói quen đã thu phục cộng vĩnh viễn +2 vào chỉ số cùng nhóm.</p><div id="cleanlist"></div></div>
+    <div class="win card cut"><h2>XP 14 ngày qua</h2><div id="chart"></div></div>
+    <div class="win card cut"><h2>Bậc hạng</h2><div class="ranks" id="ranks"></div></div>
     <div class="win card"><h2>Lịch sử gần đây</h2><ul class="log" id="hlog"></ul></div>
   </section>
 
@@ -1131,7 +1134,7 @@ function renderMe(sc){const tot=totalXP(),lv=levelOf(tot),rk=rankOf(lv.L),f=firs
   const days=new Set(allEntries().filter(e=>!isBonus(e)).map(e=>dayKey(new Date(e.t)))).size;
     const cell=(k,v)=>'<div><span class="label">'+k+'</span><b class="num">'+v+'</b></div>';
   $("meinfo").innerHTML=cell("Cấp",lv.L)+cell("Lực chiến",nf(sc.power))+cell("Tổng XP",nf(tot))+cell("Vàng",nf(gold()))+
-    cell("Nghề",profile.cls?CLS[profile.cls].n:"Chưa có")+cell("Chuỗi tốt nhất",bestStreak()+" ngày")+cell("Ngày hoạt động",days)+cell("Bắt đầu",f?new Date(f).toLocaleDateString("vi-VN"):"Hôm nay");}
+    cell("Chuỗi tốt nhất",bestStreak()+" ngày")+cell("Ngày hoạt động",days)+cell("Bắt đầu",f?new Date(f).toLocaleDateString("vi-VN"):"Hôm nay");}
 
 // ---------- collapsible cards on the Today tab (remembered per device) ----------
 function colState(){try{return JSON.parse(localStorage.getItem("sl-col")||"{}");}catch(e){return {};}}
@@ -1173,8 +1176,6 @@ const TROPHIES=[
   {id:"ky",n:"Tâm vững",d:"Ý chí 15",p:600,c:"#c9a2ff",v:()=>sheetCalc().st.ky.v,g:15},
   {id:"tc",n:"Bậc thầy",d:"Kiến thức 15",p:600,c:"#f28cb4",v:()=>sheetCalc().st.tc.v,g:15},
   {id:"all",n:"Tứ trụ",d:"Cả 4 chỉ số 20",p:4000,c:"#8fe0d2",v:()=>Math.min(...Object.values(sheetCalc().st).map(x=>x.v)),g:20},
-  {id:"cap",n:"Thuần phục",d:"Thu phục 1 thói quen xấu",p:500,c:"#5fd0ad",v:()=>Object.keys(profile.cap||{}).length,g:1},
-  {id:"cap3",n:"Chủ nhân",d:"Thu phục 3 thói quen xấu",p:2000,c:"#86b8ff",v:()=>Object.keys(profile.cap||{}).length,g:3},
   {id:"l10",n:"Thức tỉnh",d:"Cấp 10",p:500,c:"#c9d4dc",v:()=>levelOf(totalXP()).L,g:10},
   {id:"l25",n:"Vượt ngưỡng",d:"Cấp 25",p:2000,c:"#ffd77a",v:()=>levelOf(totalXP()).L,g:25},
   {id:"l50",n:"Truyền kỳ",d:"Cấp 50",p:6000,c:"#ee72dd",v:()=>levelOf(totalXP()).L,g:50}];
@@ -1191,8 +1192,8 @@ function renderTrophies(){const tro=profile.tro||{},g=gold();const n=Object.keys
 const CAP_DAYS=30,CAP_BONUS=2;
 function firstDay(){const ch=chrono();return ch.length?ch[0].t:null;}
 function cleanFor(a,lh){const base=lh[a.id]!=null?lh[a.id]:firstDay();return base==null?0:dayIdx(new Date())-dayIdx(new Date(base));}
-function capBonus(){const b={};SKEYS.forEach(k=>b[k]=0);for(const id in (profile.cap||{})){const a=SYS_BY[id];if(a)b[cat(a.c)]+=CAP_BONUS;}return b;}
-function captureTick(){const lh=lastHits();let ch=false;profile.cap=profile.cap||{};
+function capBonus(){const b={};SKEYS.forEach(k=>b[k]=0);return b;for(const id in (profile.cap||{})){const a=SYS_BY[id];if(a)b[cat(a.c)]+=CAP_BONUS;}return b;}
+function captureTick(){return false;const lh=lastHits();let ch=false;profile.cap=profile.cap||{};
   for(const a of profile.acts.filter(x=>x.x<0&&SYS_BY[x.id])){if(profile.cap[a.id])continue;if(cleanFor(a,lh)>=CAP_DAYS){profile.cap[a.id]=todayKey();ch=true;
     setTimeout(()=>{sfx.up();toast("Thu phục thành công: "+a.n+" → +"+CAP_BONUS+" "+STATS[cat(a.c)].n,"pos");},1200);}}return ch;}
 
@@ -1201,7 +1202,7 @@ const JOB_LV=10,JOB_DAYS=7,JOB_WIN=10;
 const CLS={the:{n:"Chiến binh",i:"dumbbell"},tri:{n:"Học giả",i:"book"},ky:{n:"Hiệp sĩ",i:"shield"},tc:{n:"Chuyên gia",i:"briefcase"}};
 const clsDesc=k=>"+20% XP nhiệm vụ "+CATS[k].n+(k==="ky"?", giảm thêm 20% phạt cạm bẫy":"");
 function jobDays(){const j=profile.job;if(!j)return [];const out=[];const d=new Date(j.s+"T00:00:00");for(let i=0;i<JOB_WIN;i++){const k=dayKey(d);out.push({k,ok:!!(profile.dh||{})[k]||isRest(k),future:k>todayKey()});d.setDate(d.getDate()+1);}return out;}
-function jobTick(){const j=profile.job;if(!j||j.done||profile.cls)return false;const ds=jobDays();const n=ds.filter(d=>d.ok).length;
+function jobTick(){return false;const j=profile.job;if(!j||j.done||profile.cls)return false;const ds=jobDays();const n=ds.filter(d=>d.ok).length;
   if(n>=JOB_DAYS){j.done=1;setTimeout(()=>{sfx.up();toast("Thử thách chuyển chức hoàn thành! Vào tab Chỉ số để chọn nghề","pos");},1000);return true;}
   if(ds[ds.length-1].k<todayKey()){profile.job=null;setTimeout(()=>toast("Thử thách chuyển chức thất bại. Có thể nhận lại","neg"),1000);return true;}return false;}
 function renderJob(sc){const el=$("job");const L=sc.lv;
@@ -1238,7 +1239,7 @@ function hqDone(h,x){const ks=Object.keys(x.days).sort();
     case "back":return x.gap;
     case "break":return Object.values(profile.dh||{}).includes(2);
     case "pure":return ks.some(k=>x.days[k].g>=10&&!x.days[k].b);}return false;}
-function hiddenTick(){const x=hqCtx();let n=0;for(const h of HQ){if(hasEntry("hq:"+h.id))continue;if(!hqDone(h,x))continue;addSys("hq:"+h.id,"Nhiệm vụ ẩn: "+h.n,0,"ky");n++;
+function hiddenTick(){return false;const x=hqCtx();let n=0;for(const h of HQ){if(hasEntry("hq:"+h.id))continue;if(!hqDone(h,x))continue;addSys("hq:"+h.id,"Nhiệm vụ ẩn: "+h.n,0,"ky");n++;
     setTimeout(()=>{sfx.up();toast("Nhiệm vụ ẩn: "+h.n,"pos");},1500+n*1200);}return false;}
 function renderHidden(){const got=HQ.filter(h=>hasEntry("hq:"+h.id));$("hqcount").textContent=got.length+"/"+HQ.length;
   $("hq").innerHTML=HQ.map(h=>{const ok=got.includes(h);return '<div class="hqi'+(ok?" ok":"")+'"><span class="ico">'+svgI(ok?"star":"help")+'</span><span class="bt"><b>'+(ok?esc(h.n):"???")+'</b><small>'+(ok?esc(h.d):'Điều kiện bí mật')+'</small></span></div>';}).join("");}
@@ -1380,7 +1381,7 @@ async function dbAdapter(){
 function logAct(a,ev,btn){
   const before=levelOf(totalXP()).L, dBefore=todayNet(), c0=sheetCalc(), ck=cat(a.c);
   // passive skills: +10% per tier on good actions of the same group; Ý chí tiers also soften penalties
-  let x=a.x;if(x>0)x=Math.round(x*(1+c0.st[ck].tier*.1+(profile.cls===ck?.2:0)));else if(x<0)x=Math.min(-1,Math.round(x*(1-c0.st.ky.tier*.1-(profile.cls==="ky"?.2:0))));
+  let x=a.x;if(x>0)x=Math.round(x*(1+c0.st[ck].tier*.1+0));else if(x<0)x=Math.min(-1,Math.round(x*(1-c0.st.ky.tier*.1)));
   if(x>0&&boostLeft())x*=2;
   const now=logTime(),k=monKey(now);const ent={id:uid(),a:a.id,n:a.n,x,c:a.c,t:now.getTime()};if(x!==a.x)ent.b=x-a.x;if(dayOff)ent.late=1;
   months[k]=(months[k]||[]).concat([ent]);
@@ -1471,7 +1472,7 @@ function render(){
   $("rank").innerHTML=emblem(rk.c,true)+'<span>Bậc '+esc(rk.n)+'</span>';applyCos();
   const sc=sheetCalc();
   const tt=ACH.find(x=>x.id===profile.title);$("ptitle").hidden=!tt;if(tt)$("ptitle").innerHTML=svgI(tt.i)+esc(tt.n);
-  $("nextr").innerHTML=(profile.cls?'<span class="clsb" style="--cc:'+CATS[profile.cls].c+'">'+svgI(CLS[profile.cls].i)+CLS[profile.cls].n+'</span>':'')+'<span class="pwmini num">Lực chiến '+nf(sc.power)+'</span><i class="nsep"></i><span class="goldm num">'+svgI("coin")+nf(gold())+'</span>';
+  $("nextr").innerHTML='<span class="pwmini num">Lực chiến '+nf(sc.power)+'</span><i class="nsep"></i><span class="goldm num">'+svgI("coin")+nf(gold())+'</span>';
   $("tbadge").hidden=!sc.free;$("tbadge").textContent=sc.free;
   if(view==="stats")renderStats(sc);
   const pct=lv.rest/lv.need;
@@ -1792,7 +1793,7 @@ const ACH=[
  {id:"spec",n:"Chuyên gia",d:"Một chỉ số đạt 25",i:"radar",f:x=>[x.maxS,25]},
  {id:"all15",n:"Toàn diện",d:"Mọi chỉ số đạt 15",i:"sparkle",f:x=>[x.minS,15]}];
 let achLast=null;
-function checkAch(){if(store.kind==="pending")return;const x=achCtx();const got=ACH.filter(a=>{const [c,t]=a.f(x);return c>=t;}).map(a=>a.id);
+function checkAch(){return;const x=achCtx();const got=ACH.filter(a=>{const [c,t]=a.f(x);return c>=t;}).map(a=>a.id);
   let seen=null;try{seen=JSON.parse(localStorage.getItem("sl-ach-seen")||"null");}catch(e){}
   if(!Array.isArray(seen)){seen=achLast||got;}
   const fresh=got.filter(id=>!seen.includes(id));achLast=got;try{localStorage.setItem("sl-ach-seen",JSON.stringify(got));}catch(e){}
