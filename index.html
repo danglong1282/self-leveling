@@ -327,7 +327,7 @@ input,select{font:inherit;background:rgba(0,0,0,.35);color:var(--fg);border:1px 
 .srw .sbar{margin-top:6px}
 .traps{display:flex;flex-wrap:wrap;gap:6px}
 .trap{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(239,93,80,.35);border-radius:999px;background:rgba(239,93,80,.06);color:var(--fg);font-size:13px}
-.trap .si{width:15px;height:15px;color:#ef7d70}.trap b{color:#ef7d70;font-family:var(--display);font-size:12px}.trap i{font-style:normal;font-size:11px;color:#03141d;background:#ef7d70;border-radius:999px;padding:0 5px}
+.trap .si{width:15px;height:15px;color:#ef7d70}.trap.lk{opacity:.55;cursor:default}.trap b{color:#ef7d70;font-family:var(--display);font-size:12px}.trap i{font-style:normal;font-size:11px;color:#03141d;background:#ef7d70;border-radius:999px;padding:0 5px}
 #otherd summary{list-style:none;cursor:pointer;display:flex;align-items:center}#otherd summary::-webkit-details-marker{display:none}
 #otherd summary h2{margin:0;flex:1}#otherd summary::after{content:"Mở";font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:3px;padding:3px 8px}#otherd[open] summary::after{content:"Thu gọn"}
 #otherd[open] summary{margin-bottom:10px}
@@ -892,7 +892,7 @@ function renderOthers(){const tk=todayKey(),cnt=dayCounts(tk),d=profile.daily||{
   $("others").innerHTML=rest.length?rest.map(a=>{const n=cnt[a.id]||0;return '<div class="dq oth" style="--cc:'+CATS[cat(a.c)].c+'"><button type="button" class="dqmain act" data-id="'+esc(a.id)+'"><span class="ico">'+svgI(actIcon(a))+'</span><span class="dqt"><span class="dqn">'+esc(a.n)+'</span>'+
     (a.g?'<span class="dqbar"><i style="width:'+Math.min(100,100*n/a.g)+'%"></i></span><span class="dqc num">'+n+'/'+a.g+'</span>':'<span class="dqc num">'+(n?'× '+n+' hôm nay':'')+'</span>')+'</span></button><span class="dqr num">+'+a.x+'</span></div>';}).join(""):'<p class="emptyn">Trống.</p>';
   const traps=profile.acts.filter(a=>a.x<0);
-  $("traps").innerHTML=traps.length?traps.map(a=>{const n=cnt[a.id]||0;return '<button type="button" class="trap act" data-id="'+esc(a.id)+'">'+svgI(actIcon(a))+'<span>'+esc(a.n)+'</span><b class="num">'+a.x+'</b>'+(n?'<i class="num">×'+n+'</i>':'')+'</button>';}).join(""):'<p class="emptyn">Chưa khai báo cạm bẫy nào. Vào Bảng NV để khai báo.</p>';}
+  $("traps").innerHTML=traps.length?traps.map(a=>{const n=cnt[a.id]||0,lk=SYS_BY[a.id]&&SYS_BY[a.id].once&&n>=1;return '<button type="button" class="trap act'+(lk?" lk":"")+'" data-id="'+esc(a.id)+'"'+(lk?" disabled":"")+'>'+svgI(actIcon(a))+'<span>'+esc(a.n)+'</span><b class="num">'+a.x+'</b>'+(n?'<i class="num">×'+n+'</i>':'')+'</button>';}).join(""):'<p class="emptyn">Chưa khai báo cạm bẫy nào. Vào Bảng NV để khai báo.</p>';}
 function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayKey();renderOthers();
   const now=new Date(),mid=new Date(now);mid.setHours(24,0,0,0);const mins=Math.round((mid-now)/60000);
   $("qreset").textContent="Làm mới sau "+Math.floor(mins/60)+"g "+pad(mins%60)+"p";$("reroll").hidden=false;$("reroll").innerHTML=svgI("edit")+"Đổi nhiệm vụ chính";
@@ -1015,11 +1015,11 @@ const SYS=[
   ["q_hrd","Làm việc khó nhất trước 12h",25,"ky",1,"trophy"],["q_slp","Ngủ trước 23h",15,"ky",1,"moon"],["q_med","Thiền 5 phút",5,"ky",2,"lotus"],["q_brt","Hít thở sâu 1 phút",1,"ky",5,"breath"],
   ["q_tsk","Hoàn thành 1 đầu việc",5,"tc",5,"briefcase"],["q_skl","Học kỹ năng nghề 30 phút",30,"tc",2,"code"],["q_doc","Đọc tài liệu chuyên ngành 15 phút",15,"tc",2,"book"],
   ["q_prj","Làm dự án cá nhân 30 phút",30,"tc",1,"bulb"],["q_rev","Ghi lại 1 bài học rút ra từ công việc",5,"tc",1,"pen"],
-  ["t_scr","Lướt mạng xã hội 15 phút",-5,"ky",0,"phone"],["t_snz","Tắt báo thức ngủ tiếp",-3,"ky",0,"snooze"],["t_pro","Dời việc quan trọng sang mai",-20,"ky",0,"hourglass"],["t_lat","Thức quá 0h",-20,"ky",0,"late"],
-  ["t_ang","Mất bình tĩnh, cáu gắt",-10,"ky",0,"angry"],
-  ["t_sug","Uống 1 ly nước ngọt hoặc trà sữa",-5,"the",0,"soda"],["t_jnk","Ăn 1 bữa đồ chiên hoặc đồ ăn nhanh",-10,"the",0,"burger"],["t_sub","Hút thuốc hoặc uống rượu bia",-15,"the",0,"cig"],["t_sit","Ngồi liền 2 tiếng không đứng dậy",-10,"the",0,"tv"],
-  ["t_dl","Trễ deadline",-20,"tc",0,"briefcase"],["t_slk","Làm việc qua loa, đối phó",-10,"tc",0,"hourglass"]
-].map(r=>{const o={id:r[0],n:r[1],x:r[2],c:r[3],i:r[5],sys:1};if(r[4])o.g=r[4];return o;});
+  ["t_scr","Lướt mạng xã hội 15 phút",-5,"ky",0,"phone"],["t_snz","Tắt báo thức ngủ tiếp 1 lần",-3,"ky",0,"snooze"],["t_pro","Dời 1 việc quan trọng sang mai",-15,"ky",0,"hourglass",1],["t_lat","Thức quá 0h",-20,"ky",0,"late",1],
+  ["t_ang","Cáu gắt với ai đó 1 lần",-10,"ky",0,"angry"],
+  ["t_sug","Uống 1 ly nước ngọt hoặc trà sữa",-5,"the",0,"soda"],["t_jnk","Ăn 1 bữa đồ chiên hoặc đồ ăn nhanh",-10,"the",0,"burger"],["t_sub","Hút 1 điếu thuốc",-5,"the",0,"cig"],["t_alc","Uống 1 lon bia hoặc 1 chén rượu",-5,"the",0,"beer"],["t_sit","Ngồi liền 2 tiếng không đứng dậy",-10,"the",0,"tv"],
+  ["t_dl","Trễ 1 deadline",-20,"tc",0,"briefcase"],["t_slk","Làm qua loa 1 việc được giao",-10,"tc",0,"hourglass"]
+].map(r=>{const o={id:r[0],n:r[1],x:r[2],c:r[3],i:r[5],sys:1};if(r[4])o.g=r[4];if(r[6])o.once=1;return o;});
 const SYS_BY={};SYS.forEach(a=>SYS_BY[a.id]=a);
 const SYS_DESC={q_trn:"Chạy, tập gym, đạp xe, chơi thể thao...",q_hrd:"Việc ngại nhất trong danh sách hôm nay",q_lrn:"25 phút không mở điện thoại",t_scr:"Mỗi 15 phút lướt không chủ đích",q_sav:"Hoặc chuyển vào tài khoản tiết kiệm"};
 // self-set quests: the player names it, the system prices it by difficulty
@@ -1042,7 +1042,7 @@ function applyTrim(p){if(p.v>=5)return false;const used=new Set();
   const out=new Set(keep);for(const id of STARTER){const a=SYS_BY[id];if(a.x<0)out.add(id);else if(good<6&&!out.has(id)){out.add(id);good++;}}
   p.on=SYS.map(a=>a.id).filter(id=>out.has(id));p.v=5;syncActs(p);return true;}
 function syncActs(p){p.acts=(p.on||[]).filter(id=>SYS_BY[id]).map(id=>({...SYS_BY[id]}));return p;} // self-set quests were removed: only system quests are shown
-function migrate(p){if(p.v>=4&&Array.isArray(p.on)){syncActs(p);return false;}
+function migrate(p){if(p.v>=4&&Array.isArray(p.on)){let ch=false;if((p.v||0)<6){if(p.on.includes("t_sub")&&!p.on.includes("t_alc"))p.on.push("t_alc");p.v=6;ch=true;}syncActs(p);return ch;}
   const old=Array.isArray(p.acts)?p.acts:[];
   p.on=SYS.map(a=>a.id);
   p.custom=old.filter(a=>a&&!/^s\d+$/.test(a.id)&&!SYS_BY[a.id]&&a.x).slice(0,MAX_CUSTOM).map(a=>{const sign=a.x<0?-1:1;const o={id:String(a.id),n:String(a.n).slice(0,60),x:tierX(sign,tierOf(a.x)),c:cat(a.c)};if(a.g)o.g=a.g;if(a.i)o.i=a.i;return o;});
