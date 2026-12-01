@@ -665,6 +665,14 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 /* equal-width rows */
 .dqr{min-width:58px;justify-content:flex-end;box-sizing:border-box}
 .dqc{min-width:5ch;text-align:right}
+
+/* traps: tidy grid */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.trap{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:3px;text-align:left;min-height:46px}
+.trap .si{flex:none;width:28px;height:28px;padding:6px;box-sizing:border-box;border-radius:3px;background:rgba(239,93,80,.12);border:1px solid rgba(239,93,80,.3)}
+.trap span{flex:1;min-width:0;line-height:1.3}
+.trap b{flex:none;min-width:30px;text-align:right}
+.trap i{flex:none}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
