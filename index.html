@@ -682,6 +682,29 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 
 .cut{display:none!important}
 #ptitle{display:none!important}
+
+/* unified main quest cards */
+.dq.mq{padding:10px 12px 10px 10px;gap:12px;align-items:center}
+.dq.mq .dqmain{align-items:center;gap:12px;width:auto;flex:1}
+.dq.mq .dqt{display:flex;flex-direction:column;gap:8px;width:auto;flex:1;min-width:0}
+.dq.mq .dqn{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--fg);font-size:14px;white-space:nowrap}
+.dq.mq .mn{overflow:hidden;text-overflow:ellipsis}
+.mlv{flex:none;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.mlv b{font-weight:500}.mlv b.on{color:var(--cc)}.mlv i{font-style:normal;opacity:.5;margin:0 3px}
+.segs{display:flex;gap:4px;width:100%}
+.seg{flex:1;height:16px;padding:0;margin:0;border:0;background:none;display:flex;align-items:center;cursor:pointer;border-radius:0}
+.seg::before{content:"";display:block;width:100%;height:6px;border-radius:2px;background:rgba(255,255,255,.08);transition:background .2s}
+.seg.on::before{background:var(--cc);box-shadow:0 0 8px color-mix(in srgb,var(--cc) 55%,transparent)}
+button.seg:not(.on):hover::before{background:color-mix(in srgb,var(--cc) 35%,transparent)}
+span.seg{cursor:inherit}
+.dq.mq .dqr{min-width:52px;justify-content:flex-end;margin:0}
+.dq.mq.claimed .ico{opacity:.75;color:var(--cc)!important;background:color-mix(in srgb,var(--cc) 14%,transparent)!important;border-color:color-mix(in srgb,var(--cc) 35%,transparent)!important}
+.dq.mq.claimed .mn{color:var(--fg)!important}
+.dq.mq .dqmain{text-align:left;justify-content:flex-start}
+.dq.mq .dqt,.dq.mq .dqn{align-self:stretch;width:100%}
+.dq.mq .dqn{justify-content:flex-start}.dq.mq .mlv{margin-left:auto}
+.dq.mq .dqr.more{min-width:52px;justify-content:center;padding:5px 0;margin-left:0;background:none!important;border:1px solid color-mix(in srgb,var(--cc) 45%,transparent)!important;border-radius:3px;color:var(--cc)!important;clip-path:none!important;box-shadow:none!important;font-size:12px}
+.dq.mq .mtag{display:none}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -1083,19 +1106,18 @@ function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayK
   $("qsub").innerHTML=(rest?'<span class="boostb">'+svgI("moon")+'Nghỉ</span>':'')+(boostLeft()?'<span class="boostb">'+svgI("star")+'x2 · '+boostLeft()+'p</span>':'');
   const m=mainOf(),slotName=id=>{const sl=MAIN_SLOTS.find(x=>m[x.k]===id);return sl?sl.n:"";};
   let h='<div class="qsec"><b>Nhiệm vụ chính</b><span>Cố định mỗi ngày · bỏ lỡ phải chuộc lỗi</span></div>';
-  h+=qs.map(q=>{const pct=Math.min(100,100*q.done/q.t2);const lvl=q.lvl;const tag='<em class="mtag">'+slotName(q.a.id)+'</em>';
+  h+=qs.map(q=>{const lvl=q.lvl,cc=CATS[cat(q.a.c)].c,ico='<span class="ico">'+svgI(actIcon(q.a))+'</span>';
     const right=q.claimed?'<span class="dqr got">'+svgI("check")+'</span>':'<span class="dqr num">+'+q.reward+'</span>';
-    if(q.kind==="amt"){const am=AMT[q.a.id];
-      const tot=lvl<0?0:am[lvl+1]+Math.max(0,q.done-1)*am[1];
+    const card=(cls,body,rgt)=>'<div class="dq main mq '+cls+(q.claimed?" claimed":"")+'" style="--cc:'+cc+'">'+body+rgt+'</div>';
+    if(q.kind==="amt"){const am=AMT[q.a.id];const tot=lvl<0?0:am[lvl+1]+Math.max(0,q.done-1)*am[1];
       const rgt=lvl===2?'<button type="button" class="dqr more num" data-qlog="'+esc(q.a.id)+'" aria-label="Thêm '+am[1]+' '+am[4]+'">+'+am[1]+'</button>':right;
-      return '<div class="dq main amt'+(q.maxed?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><div class="dqmain"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+tag+esc(am[0])+(tot?' <b class="num tot">'+tot+' '+am[4]+'</b>':'')+'</span>'+
-        '<span class="lvls"><span class="lfill" style="width:'+(lvl<=0?0:lvl*33.34)+'%"></span>'+[0,1,2].map(i=>'<button type="button" class="lv'+(lvl>=i?" on":"")+'" data-qlv="'+esc(q.a.id)+'" data-i="'+i+'"'+(lvl>=i?" disabled":"")+' aria-label="'+am[i+1]+' '+am[4]+'"><i></i>'+am[i+1]+' '+am[4]+'</button>').join("")+'</span></span></div>'+rgt+'</div>';}
+      return card("amt",'<div class="dqmain">'+ico+'<span class="dqt"><span class="dqn"><span class="mn">'+esc(am[0])+'</span><span class="mlv num">'+(tot>am[3]?'<b class="on">'+tot+'</b>':[1,2,3].map(i=>'<b'+(lvl>=i-1?' class="on"':'')+'>'+am[i]+'</b>').join('<i>·</i>'))+' '+am[4]+'</span></span>'+
+        '<span class="segs">'+[0,1,2].map(i=>'<button type="button" class="seg'+(lvl>=i?" on":"")+'" data-qlv="'+esc(q.a.id)+'" data-i="'+i+'"'+(lvl>=i?" disabled":"")+' aria-label="'+am[i+1]+' '+am[4]+'"></button>').join("")+'</span></span></div>',rgt);}
     if(q.kind==="one")
-      return '<div class="dq main one'+(q.claimed?" claimed":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'"'+(q.claimed?" disabled":"")+'><span class="ico">'+svgI(q.claimed?"check":actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+tag+esc(q.a.n)+'</span></span></button>'+right+'</div>';
-    return '<div class="dq main'+(q.tiers[2].got?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'">'+
-      '<button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" aria-label="Ghi lại '+esc(q.a.n)+'"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn"><em class="mtag">'+slotName(q.a.id)+'</em>'+esc(q.a.n)+(q.target>1?' <b class="num">× '+q.target+'</b>':'')+'</span>'+
-      '<span class="dqbar qbar"><i style="width:'+pct+'%"></i><u style="left:50%"></u><u style="left:75%"></u></span><span class="dqc num">'+q.done+'/'+q.target+(lvl===2?' <em class="tag2">ĐỘT PHÁ</em>':lvl===1?' <em class="tag1">VƯỢT</em>':'')+'</span></span></button>'+
-      right+'</div>';}).join("");
+      return card("one",'<button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'"'+(q.claimed?" disabled":"")+'>'+ico+'<span class="dqt"><span class="dqn"><span class="mn">'+esc(q.a.n)+'</span></span><span class="segs"><span class="seg'+(q.claimed?" on":"")+'"></span></span></span></button>',right);
+    const n=Math.min(q.target,10),f=Math.min(n,Math.round(q.done*n/q.target));
+    return card("cnt",'<button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" aria-label="Ghi lại '+esc(q.a.n)+'">'+ico+'<span class="dqt"><span class="dqn"><span class="mn">'+esc(q.a.n)+'</span><span class="mlv num"><b class="on">'+q.done+'</b>/'+q.target+'</span></span>'+
+      '<span class="segs">'+Array.from({length:n},(_,i)=>'<span class="seg'+(i<f?" on":"")+'"></span>').join("")+'</span></span></button>',right);}).join("");
   if(!m.ky)h+='<button type="button" class="dqempty" id="mpickky">'+svgI("shield")+'<span><b>Chọn nhiệm vụ Ý chí</b><small>Ví dụ: Dậy ngay khi báo thức kêu, Ngủ trước 23h, Làm việc khó nhất trước 12h</small></span></button>';
   $("dqs").innerHTML=h;$("qmini").textContent=qs.length?qs.filter(q=>q.claimed).length+"/"+qs.length:"";
   const nClaimed=qs.filter(q=>q.claimed).length,need=qs.length,chestGot=need&&nClaimed>=need;
