@@ -1000,10 +1000,10 @@ function hqDone(h,x){const ks=Object.keys(x.days).sort();
     case "back":return x.gap;
     case "break":return Object.values(profile.dh||{}).includes(2);
     case "pure":return ks.some(k=>x.days[k].g>=10&&!x.days[k].b);}return false;}
-function hiddenTick(){const x=hqCtx();let n=0;for(const h of HQ){if(hasEntry("hq:"+h.id))continue;if(!hqDone(h,x))continue;addSys("hq:"+h.id,"Nhiệm vụ ẩn: "+h.n,h.x,"ky");n++;
-    setTimeout(()=>{sfx.up();toast("NHIỆM VỤ ẨN HOÀN THÀNH: "+h.n+" +"+h.x+" XP","pos");},1500+n*1200);}return false;}
+function hiddenTick(){const x=hqCtx();let n=0;for(const h of HQ){if(hasEntry("hq:"+h.id))continue;if(!hqDone(h,x))continue;addSys("hq:"+h.id,"Nhiệm vụ ẩn: "+h.n,0,"ky");n++;
+    setTimeout(()=>{sfx.up();toast("Nhiệm vụ ẩn: "+h.n,"pos");},1500+n*1200);}return false;}
 function renderHidden(){const got=HQ.filter(h=>hasEntry("hq:"+h.id));$("hqcount").textContent=got.length+"/"+HQ.length;
-  $("hq").innerHTML=HQ.map(h=>{const ok=got.includes(h);return '<div class="hqi'+(ok?" ok":"")+'"><span class="ico">'+svgI(ok?"star":"help")+'</span><span class="bt"><b>'+(ok?esc(h.n):"???")+'</b><small>'+(ok?esc(h.d)+' · +'+h.x+' XP':'Điều kiện bí mật')+'</small></span></div>';}).join("");}
+  $("hq").innerHTML=HQ.map(h=>{const ok=got.includes(h);return '<div class="hqi'+(ok?" ok":"")+'"><span class="ico">'+svgI(ok?"star":"help")+'</span><span class="bt"><b>'+(ok?esc(h.n):"???")+'</b><small>'+(ok?esc(h.d):'Điều kiện bí mật')+'</small></span></div>';}).join("");}
 
 // ---------- system quest catalog: the system sets the XP, players only choose which ones to accept ----------
 // [id, name, xp, group, daily goal, icon]
@@ -1074,7 +1074,7 @@ const need=L=>50+50*L;
 function levelOf(total){let L=1,rest=Math.max(0,total);while(rest>=need(L)){rest-=need(L);L++;}return {L,rest,need:need(L)};}
 const rankOf=L=>RANKS.filter(r=>L>=r.min).pop();
 const nextRank=L=>RANKS.find(r=>r.min>L);
-const OLD_BONUS=/^(dq:|sq:)/,OLD_CUT=Date.UTC(2026,11,1,13,30);
+const OLD_BONUS=/^(dq:|sq:|hq:)/,OLD_CUT=Date.UTC(2026,11,1,13,30);
 const isOldBonus=e=>e.x>0&&(OLD_BONUS.test(e.a)||(/^dq[12]:/.test(e.a)&&e.t<OLD_CUT));
 const allEntries=()=>Object.values(months).flat().map(e=>isOldBonus(e)?Object.assign({},e,{x:0,ob:1}):e).sort((a,b)=>b.t-a.t);
 function totalXP(){let t=0;for(const e of allEntries().slice().reverse()){t=Math.max(0,t+e.x);}return t;}
