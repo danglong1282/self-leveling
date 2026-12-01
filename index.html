@@ -316,6 +316,18 @@ input,select{font:inherit;background:rgba(0,0,0,.35);color:var(--fg);border:1px 
 .sqh .si{width:14px;height:14px;color:#8fe0d2;align-self:center}.sqh b{font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;color:#8fe0d2;font-size:12px}
 .dq.sq{border-color:rgba(143,224,210,.45);background:linear-gradient(90deg,rgba(143,224,210,.08),rgba(0,0,0,.25))}
 #bside{margin-bottom:4px}
+.shb .btn:disabled{opacity:.4;cursor:not-allowed}
+.traps{display:flex;flex-wrap:wrap;gap:6px}
+.trap{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(239,93,80,.35);border-radius:999px;background:rgba(239,93,80,.06);color:var(--fg);font-size:13px}
+.trap .si{width:15px;height:15px;color:#ef7d70}.trap b{color:#ef7d70;font-family:var(--display);font-size:12px}.trap i{font-style:normal;font-size:11px;color:#1a1405;background:#ef7d70;border-radius:999px;padding:0 5px}
+#otherd summary{list-style:none;cursor:pointer;display:flex;align-items:center}#otherd summary::-webkit-details-marker{display:none}
+#otherd summary h2{margin:0;flex:1}#otherd summary::after{content:"Mở";font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:3px;padding:3px 8px}#otherd[open] summary::after{content:"Thu gọn"}
+#otherd[open] summary{margin-bottom:10px}
+.dq.oth .dqr{color:var(--muted);font-size:12px}
+details.sub{border-top:1px solid var(--line);padding:10px 0}details.sub:first-of-type{border-top:0;padding-top:0}
+details.sub summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}details.sub summary::-webkit-details-marker{display:none}
+details.sub summary b{font-family:var(--display);font-size:14px;flex:1}details.sub summary::after{content:"Mở";font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:3px;padding:3px 8px}details.sub[open] summary::after{content:"Thu gọn"}
+details.sub[open] summary{margin-bottom:8px}
 .qsec{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.qsec b{font-family:var(--display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}.qsec span{font-size:11.5px;color:var(--muted)}
 #sides .qsec{margin-top:12px}#sides .qsec b{color:#8fe0d2}#sides:empty{display:none}
 .mtag{font-style:normal;font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cc);margin-right:6px}
@@ -512,6 +524,15 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
     </div>
   </div>
 
+  <div class="tabs" role="tablist">
+    <span class="pill" id="pill"></span>
+    <button role="tab" id="tab-today" aria-selected="true" data-v="today"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Hôm nay</span></button>
+    <button role="tab" id="tab-stats" aria-selected="false" data-v="stats"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 6.5-3.5 10.5h-11L3 9.5z"/><path d="M12 8.5l4 3-1.5 4.5h-5L8 11.5z"/></svg><span>Nhân vật</span><span class="tbadge num" id="tbadge" hidden></span></button>
+    <button role="tab" id="tab-prog" aria-selected="false" data-v="prog"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Tiến trình</span></button>
+    <button role="tab" id="tab-acts" aria-selected="false" data-v="acts"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Bảng NV</span></button>
+  </div>
+
+  <section id="v-today">
   <div class="win quest" id="quest">
     <div class="top"><h2>Nhiệm vụ hằng ngày</h2><span class="num" id="qreset"></span></div>
     <p class="qsub" id="qsub"></p>
@@ -519,42 +540,37 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
     <div class="dqs" id="dqs"></div>
     <div class="chest" id="chest"></div>
     <div class="dqs" id="sides"></div>
-    <div class="qfoot"><p>Làm quá chỉ tiêu nhiệm vụ chính (150%, 200%) được thưởng thêm.</p><button class="btn ghost sm" type="button" id="reroll"></button></div>
+    <div class="qfoot"><p>Làm xong là tự cộng thưởng. Làm vượt 150%, 200% nhiệm vụ chính được thêm.</p><button class="btn ghost sm" type="button" id="reroll"></button></div>
   </div>
 
-  <div class="tabs" role="tablist">
-    <span class="pill" id="pill"></span>
-    <button role="tab" id="tab-today" aria-selected="true" data-v="today"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Hôm nay</span></button>
-    <button role="tab" id="tab-stats" aria-selected="false" data-v="stats"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 6.5-3.5 10.5h-11L3 9.5z"/><path d="M12 8.5l4 3-1.5 4.5h-5L8 11.5z"/></svg><span>Chỉ số</span><span class="tbadge num" id="tbadge" hidden></span></button>
-    <button role="tab" id="tab-prog" aria-selected="false" data-v="prog"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Tiến trình</span></button>
-    <button role="tab" id="tab-acts" aria-selected="false" data-v="acts"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Bảng NV</span></button>
-  </div>
-
-  <section id="v-today">
+  <div class="win card"><details id="otherd"><summary><h2>Việc khác <span class="label num" id="othercount"></span></h2></summary><div class="dqs" id="others"></div><p class="hint" style="margin-top:8px">Muốn thêm việc thì vào tab Bảng NV.</p></details></div>
+  <div class="win card"><h2>Cạm bẫy <span class="label" style="float:right">lỡ dính thì chạm</span></h2><div class="traps" id="traps"></div></div>
     <div class="win boss" id="boss" hidden></div>
     <div class="dayrow" id="dayrow" hidden><span class="label">Ghi cho</span><div class="seg2 mini" id="dayseg"><button type="button" data-d="0" aria-pressed="true">Hôm nay</button><button type="button" data-d="1" aria-pressed="false">Hôm qua</button></div><span class="daynote" id="daynote"></span></div>
-    <div class="tbar">
+    <div class="tbar" hidden>
       <div class="seg2" id="side" role="group" aria-label="Loại việc"><button type="button" data-side="good" aria-pressed="true"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Nhiệm vụ</button><button type="button" data-side="bad" aria-pressed="false"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8c0 3 1.5 4.5 3 5.5V20h10v-3.5c1.5-1 3-2.5 3-5.5a8 8 0 0 0-8-8z"/><circle cx="9" cy="11.5" r="1.7"/><circle cx="15" cy="11.5" r="1.7"/></svg>Cạm bẫy</button></div>
       <button class="btn ghost sm" id="editb" type="button">Bảng NV</button>
     </div>
-    <p class="sidehint good" id="sidehint"></p>
-    <div class="chips filt" id="filt"></div>
-    <div class="tiles" id="tiles"></div>
+    <p class="sidehint good" id="sidehint" hidden></p>
+    <div class="chips filt" id="filt" hidden></div>
+    <div class="tiles" id="tiles" hidden></div>
     <div class="win card"><h2><span id="logtitle">Nhật ký hành trình</span> <span class="label" id="tcount" style="float:right"></span></h2><ul class="log" id="tlog"></ul></div>
   </section>
 
   <section id="v-stats" hidden>
     <div class="win card statwin">
       <div class="pwrow"><div><span class="label">Lực chiến</span><b class="pw num" id="pw">0</b></div><div class="freebox" id="freebox"></div></div>
-      <div class="radarwrap"><svg id="radar" viewBox="0 0 360 270" role="img" aria-label="Biểu đồ 6 chỉ số"></svg></div>
+      <div class="radarwrap"><svg id="radar" viewBox="0 0 360 270" role="img" aria-label="Biểu đồ 4 năng lực"></svg></div>
     </div>
     <div class="win card"><h2>Chỉ số</h2><p class="hint" id="stathint"></p><div class="srows" id="srows"></div>
       <div><button class="btn ghost sm" type="button" id="respec">Phân lại điểm</button></div></div>
-    <div class="win card"><h2>Chuyển chức</h2><div id="job"></div></div>
+    <div class="win card"><h2>Nghề</h2><div id="job"></div></div>
     <div class="win card"><h2>Cửa hàng <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv">0</b></span></h2><p class="hint">Mỗi 3 XP được 1 vàng, mỗi lần lên cấp thêm 50 vàng. Vật phẩm đã mua nằm trong kho, bấm Dùng khi cần.</p><div id="shop"></div></div>
-    <div class="win card"><h2>Nhiệm vụ ẩn <span class="label num" id="hqcount" style="float:right"></span></h2><p class="hint">Hệ thống giấu sẵn những nhiệm vụ bí mật. Làm được thì tự động nhận thưởng.</p><div id="hq"></div></div>
-    <div class="win card"><h2>Danh hiệu <span class="label" id="achcount" style="float:right"></span></h2><p class="hint">Chạm vào danh hiệu đã mở để đeo nó dưới tên nhân vật.</p><div class="achs" id="achs"></div></div>
-    <div class="win card"><h2>Kỹ năng bị động</h2><p class="hint">Mở khoá khi chỉ số đạt 15, 25 và 40. Mỗi bậc cộng thêm 10% XP cho nhiệm vụ cùng nhóm.</p><div class="perks" id="perks"></div></div>
+    <div class="win card"><h2>Thành tựu</h2>
+      <details class="sub"><summary><b>Nhiệm vụ ẩn</b><span class="label num" id="hqcount"></span></summary><p class="hint">Những nhiệm vụ bí mật. Làm được thì tự động nhận thưởng.</p><div id="hq"></div></details>
+      <details class="sub"><summary><b>Danh hiệu</b><span class="label num" id="achcount"></span></summary><p class="hint">Chạm vào danh hiệu đã mở để đeo nó dưới tên nhân vật.</p><div class="achs" id="achs"></div></details>
+    </div>
+    <div hidden><div class="perks" id="perks"></div></div>
   </section>
 
   <section id="v-prog" hidden>
@@ -796,6 +812,12 @@ function dayComplete(k,qs){if(isRest(k))return true;if(!qs||!qs.length)return fa
 function claimQuest(id,ev,btn){const q=dailyQuests().find(x=>x.a.id===id);if(!q||!q.pending.length)return;
   const lab=["","Vượt chỉ tiêu: ","Đột phá: "];q.pending.forEach((ti,i)=>{const lvl=q.tiers.indexOf(ti);addBonus(ti.key+id,(lvl?lab[lvl]:"Chỉ tiêu: ")+q.a.n,ti.x,q.a.c,i?null:ev,i?null:btn,true);});
   render();const top=q.tiers.indexOf(q.pending[q.pending.length-1]);if(top===2)toast("ĐỘT PHÁ! Gấp đôi chỉ tiêu","pos");else if(top===1)toast("Vượt chỉ tiêu! Thưởng thêm","pos");}
+// rewards are paid automatically the moment a quest is done (no claim buttons)
+function autoClaim(){const tk=todayKey();let got=0;
+  for(const q of dailyQuests())for(const ti of q.pending){addSys(ti.key+q.a.id,(ti.key==="dq:"?"Nhiệm vụ chính: ":ti.key==="dq1:"?"Vượt chỉ tiêu: ":"Đột phá: ")+q.a.n,ti.x,q.a.c);got+=ti.x;}
+  for(const q of sideQuests())if(!q.claimed&&q.done>=q.target){addSys("sq:"+q.a.id,"Nhiệm vụ phụ: "+q.a.n,q.reward,q.a.c);got+=q.reward;}
+  const qs=dailyQuests();if(qs.length&&qs.every(q=>q.claimed)&&!hasEntry("dq:chest",tk)){const cx=CHEST_XP+5*qs.length;addSys("dq:chest","Hoàn thành nhiệm vụ chính",cx,"ky");got+=cx;setTimeout(()=>{sfx.up();toast("Xong cả "+qs.length+" nhiệm vụ chính! +"+cx+" XP","pos");},500);}
+  return got;}
 function claimChest(ev,btn){const qs=dailyQuests();const tk=todayKey();if(!qs.length||!qs.every(q=>q.claimed))return;if(hasEntry("dq:chest",tk))return;
   addBonus("dq:chest","Rương chỉ tiêu ngày",CHEST_XP+5*qs.length,"ky",ev,btn);}
 function addBonus(aid,name,x,c,ev,btn,quiet){const before=levelOf(totalXP()).L;const now=new Date(),k=monKey(now);
@@ -819,17 +841,24 @@ function gameTick(){if(ticking||!monthsReady||store.kind==="pending")return;tick
       if(!ok&&prev.d===dayKey(yd)){const cnt=dayCounts(prev.d);const miss=prev.q.filter(q=>(cnt[q.id]||0)<q.t).map(q=>({id:q.id,t:Math.ceil(q.t*1.5)}));
         if(miss.length){profile.pen={d:tk,q:miss};setTimeout(()=>{sfx.bad(20);toast("Hôm qua chưa xong nhiệm vụ chính. Nhiệm vụ chuộc lỗi đã được giao","neg");},600);}}}
     profile.daily={d:tk,v:3,q:genMain(),side:genSide(tk)};dirty=true;}
-  else{const want=genMain().map(q=>q.id).join(),have=(prev.q||[]).map(q=>q.id).join();if(want!==have){prev.q=genMain();dirty=true;}}
+  else{const want=genMain().map(q=>q.id).join(),have=(prev.q||[]).map(q=>q.id).join();if(want!==have){prev.q=genMain();const mids=new Set(prev.q.map(q=>q.id));if((prev.side||[]).some(q=>mids.has(q.id)))prev.side=genSide(tk);dirty=true;}}
   const qs=dailyQuests();if(qs.length&&!profile.dh[tk]&&dayComplete(tk,profile.daily.q)){profile.dh[tk]=1;dirty=true;}
   if(qs.length&&profile.dh[tk]!==2&&qs.every(q=>q.done>=q.t2)){profile.dh[tk]=2;dirty=true;}
   const ks=Object.keys(profile.dh).sort();if(ks.length>90){ks.slice(0,ks.length-90).forEach(k=>delete profile.dh[k]);}
   if(captureTick())dirty=true;
   if(jobTick())dirty=true;
   if(hiddenTick())dirty=true;
+  autoClaim();
 }finally{ticking=false;}if(dirty)store.saveProfile();}
 function quotaStreak(){let s=0;const d=new Date();const dh=profile.dh||{};if(!dh[dayKey(d)]&&!isRest(dayKey(d)))d.setDate(d.getDate()-1);
   while(dh[dayKey(d)]||isRest(dayKey(d))){s++;d.setDate(d.getDate()-1);}return s;}
-function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayKey();
+function renderOthers(){const tk=todayKey(),cnt=dayCounts(tk),d=profile.daily||{};const busy=new Set([...(d.q||[]),...(d.side||[])].map(q=>q.id));
+  const rest=profile.acts.filter(a=>a.x>0&&!busy.has(a.id));$("othercount").textContent=rest.length?"("+rest.length+")":"";
+  $("others").innerHTML=rest.length?rest.map(a=>{const n=cnt[a.id]||0;return '<div class="dq oth" style="--cc:'+CATS[cat(a.c)].c+'"><button type="button" class="dqmain act" data-id="'+esc(a.id)+'"><span class="ico">'+svgI(actIcon(a))+'</span><span class="dqt"><span class="dqn">'+esc(a.n)+'</span>'+
+    (a.g?'<span class="dqbar"><i style="width:'+Math.min(100,100*n/a.g)+'%"></i></span><span class="dqc num">'+n+'/'+a.g+'</span>':'<span class="dqc num">'+(n?'× '+n+' hôm nay':'')+'</span>')+'</span></button><span class="dqr num">+'+a.x+'</span></div>';}).join(""):'<p class="hint">Không còn việc nào khác.</p>';
+  const traps=profile.acts.filter(a=>a.x<0);
+  $("traps").innerHTML=traps.length?traps.map(a=>{const n=cnt[a.id]||0;return '<button type="button" class="trap act" data-id="'+esc(a.id)+'">'+svgI(actIcon(a))+'<span>'+esc(a.n)+'</span><b class="num">'+a.x+'</b>'+(n?'<i class="num">×'+n+'</i>':'')+'</button>';}).join(""):'<p class="hint">Chưa khai báo cạm bẫy nào. Vào Bảng NV để khai báo.</p>';}
+function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayKey();renderOthers();
   const now=new Date(),mid=new Date(now);mid.setHours(24,0,0,0);const mins=Math.round((mid-now)/60000);
   $("qreset").textContent="Làm mới sau "+Math.floor(mins/60)+"g "+pad(mins%60)+"p";$("reroll").hidden=false;$("reroll").innerHTML=svgI("edit")+"Đổi nhiệm vụ chính";
   const pen=profile.pen&&profile.pen.d===tk?profile.pen:null;let ph="";
@@ -842,19 +871,19 @@ function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayK
   const m=mainOf(),slotName=id=>{const sl=MAIN_SLOTS.find(x=>m[x.k]===id);return sl?sl.n:"";};
   let h='<div class="qsec"><b>Nhiệm vụ chính</b><span>Cố định mỗi ngày · bỏ lỡ phải chuộc lỗi</span></div>';
   h+=qs.map(q=>{const pct=Math.min(100,100*q.done/q.t2);const lvl=q.done>=q.t2?2:q.done>=q.t1?1:q.done>=q.target?0:-1;const pend=q.pending.reduce((s,t)=>s+t.x,0);
-    return '<div class="dq main'+(pend?" ready":q.tiers[2].got?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'">'+
+    return '<div class="dq main'+(q.tiers[2].got?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'">'+
       '<button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" aria-label="Ghi lại '+esc(q.a.n)+'"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn"><em class="mtag">'+slotName(q.a.id)+'</em>'+esc(q.a.n)+(q.target>1?' <b class="num">× '+q.target+'</b>':'')+'</span>'+
       '<span class="dqbar qbar"><i style="width:'+pct+'%"></i><u style="left:50%"></u><u style="left:75%"></u></span><span class="dqc num">'+q.done+'/'+q.target+(lvl===2?' <em class="tag2">ĐỘT PHÁ</em>':lvl===1?' <em class="tag1">VƯỢT</em>':'')+'</span></span></button>'+
-      (pend?'<button type="button" class="dqr claim" data-qclaim="'+esc(q.a.id)+'">Nhận +'+pend+'</button>':q.claimed?'<span class="dqr got">'+svgI("check")+(q.tiers[2].got?"Tối đa":"Đã nhận")+'</span>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join("");
+      (q.claimed?'<span class="dqr got">'+svgI("check")+(q.tiers[2].got?"Tối đa":"Xong")+'</span>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join("");
   if(!m.ky)h+='<button type="button" class="dqempty" id="mpickky">'+svgI("shield")+'<span><b>Chọn nhiệm vụ Ý chí</b><small>Ví dụ: Dậy ngay khi báo thức kêu, Ngủ trước 23h, Làm việc khó nhất trước 12h</small></span></button>';
   $("dqs").innerHTML=h;
   const nClaimed=qs.filter(q=>q.claimed).length,chestGot=hasEntry("dq:chest",tk),need=qs.length,cx=CHEST_XP+5*need;
-  $("chest").innerHTML=need?'<svg class="si chestic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2M10 10v3h4v-3"/></svg><span class="cht">Rương thưởng<small>Xong cả '+need+' nhiệm vụ chính</small></span><span class="pips">'+qs.map((q,i)=>'<i class="'+(i<nClaimed?"on":"")+'"></i>').join("")+'</span>'+
-    (chestGot?'<span class="dqr got">'+svgI("check")+'Đã mở</span>':nClaimed>=need?'<button type="button" class="dqr claim" id="chestb">Mở +'+cx+'</button>':'<span class="dqr num">+'+cx+' XP</span>'):"";
+  $("chest").innerHTML=need?'<svg class="si chestic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2M10 10v3h4v-3"/></svg><span class="cht">Thưởng hoàn thành<small>Xong cả '+need+' nhiệm vụ chính</small></span><span class="pips">'+qs.map((q,i)=>'<i class="'+(i<nClaimed?"on":"")+'"></i>').join("")+'</span>'+
+    (chestGot?'<span class="dqr got">'+svgI("check")+'Đã nhận</span>':'<span class="dqr num">+'+cx+' XP</span>'):"";
   $("chest").className="chest"+(chestGot?" claimed":need&&nClaimed>=need?" ready":"");
   $("sides").innerHTML=side.length?'<div class="qsec"><b>Nhiệm vụ phụ</b><span>Đổi mỗi ngày · không bắt buộc</span></div>'+side.map(q=>{const ok=q.done>=q.target;
-    return '<div class="dq side'+(q.claimed?" claimed":ok?" ready":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" '+(q.claimed?"disabled":"")+'><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+esc(q.a.n)+(q.target>1?' <b class="num">× '+q.target+'</b>':'')+'</span><span class="dqbar"><i style="width:'+Math.min(100,100*q.done/q.target)+'%"></i></span><span class="dqc num">'+Math.min(q.done,q.target)+'/'+q.target+'</span></span></button>'+
-      (q.claimed?'<span class="dqr got">'+svgI("check")+'Đã nhận</span>':ok?'<button type="button" class="dqr claim" data-sclaim="'+esc(q.a.id)+'">Nhận +'+q.reward+'</button>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join(""):"";
+    return '<div class="dq side'+(q.claimed?" claimed":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" '+(q.claimed?"disabled":"")+'><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+esc(q.a.n)+(q.target>1?' <b class="num">× '+q.target+'</b>':'')+'</span><span class="dqbar"><i style="width:'+Math.min(100,100*q.done/q.target)+'%"></i></span><span class="dqc num">'+Math.min(q.done,q.target)+'/'+q.target+'</span></span></button>'+
+      (q.claimed?'<span class="dqr got">'+svgI("check")+'Xong</span>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join(""):"";
 }
 
 // ---------- gold, shop and inventory ----------
@@ -1017,7 +1046,7 @@ function sLevel(xp){let L=0,rest=xp;while(rest>=sNeed(L)){rest-=sNeed(L);L++;}re
 const allocOf=()=>{const o={};SKEYS.forEach(k=>o[k]=0);return o;};
 const LV_GOLD=50;
 function sheetCalc(){const xp=statXP(),al=allocOf(),lv=levelOf(totalXP()).L;const st={};
-  const cb=capBonus();SKEYS.forEach(k=>{const tr=sLevel(xp[k]);const v=10+tr.L+al[k]+cb[k];st[k]={k,xp:xp[k],tr,al:al[k],v,tier:TIERS.filter(t=>v>=t).length};});
+  const cb=capBonus();SKEYS.forEach(k=>{const tr=sLevel(xp[k]);const v=10+tr.L+al[k]+cb[k];st[k]={k,xp:xp[k],tr,al:al[k],v,tier:0};});
   const earned=0,spent=SKEYS.reduce((s,k)=>s+al[k],0);
   const power=100+(SKEYS.reduce((s,k)=>s+st[k].v,0)-10*SKEYS.length)*20+(lv-1)*100; // starts at 100
   return {st,lv,earned,spent,free:Math.max(0,earned-spent),power};}
@@ -1075,6 +1104,7 @@ function logAct(a,ev,btn){
   const now=logTime(),k=monKey(now);const ent={id:uid(),a:a.id,n:a.n,x,c:a.c,t:now.getTime()};if(x!==a.x)ent.b=x-a.x;if(dayOff)ent.late=1;
   months[k]=(months[k]||[]).concat([ent]);
   store.saveMonth(k);
+  const bonus=autoClaim();
   const after=levelOf(totalXP()).L, c1=sheetCalc();
   if(after===before)(x>=0?sfx.good:sfx.bad)(Math.abs(x));
   floatNum(fmt(x),ev,btn,x>=0?"var(--gold)":"var(--red)");
@@ -1086,7 +1116,7 @@ function logAct(a,ev,btn){
   render();
   if(after>before){overlay("up",after,(after-before)*PTS_PER_LV);if(slotsAt(after)>slotsAt(before))setTimeout(()=>toast("Mở thêm "+(slotsAt(after)-slotsAt(before))+" ô nhiệm vụ!","pos"),1800);}
   else if(after<before)overlay("down",after);
-  else{const q=dailyQuests().find(q=>q.a.id===a.id);if(q){if(q.done===q.target)toast("Đạt chỉ tiêu! Bấm Nhận để lấy +"+q.reward+" XP","pos");else if(q.done===q.t1&&q.t1>q.target)toast("Vượt chỉ tiêu 150%!","pos");else if(q.done===q.t2)toast("ĐỘT PHÁ! Gấp đôi chỉ tiêu","pos");}}
+  else{const q=dailyQuests().find(q=>q.a.id===a.id);if(q){if(q.done===q.target)toast("Xong nhiệm vụ chính! +"+q.reward+" XP thưởng","pos");else if(q.done===q.t1&&q.t1>q.target)toast("Vượt chỉ tiêu 150%!","pos");else if(q.done===q.t2)toast("ĐỘT PHÁ! Gấp đôi chỉ tiêu","pos");}}
   if(a.g){const tk=dayKey(new Date());const c=allEntries().filter(e=>e.a===a.id&&dayKey(new Date(e.t))===tk).length;if(c===a.g)toast((a.x>=0?"Đạt mục tiêu: ":"Chạm giới hạn: ")+a.n+" ("+c+"/"+a.g+")",a.x>=0?"pos":"neg");}
 }
 function removeEntry(id){
@@ -1297,7 +1327,7 @@ function setView(v){view=v;const i=TABS.indexOf(v);$("pill").style.transform="tr
   TABS.forEach(t=>$("v-"+t).hidden=t!==v);try{localStorage.setItem("stc-tab",v);}catch(e){}render();}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 document.addEventListener("click",e=>{
-  const a=e.target.closest(".act");if(a){const act=profile.acts.find(x=>x.id===a.dataset.id);if(!act)return;logAct(act,e,a);return;}
+  const a=e.target.closest(".act");if(a){const act=findAct(a.dataset.id);if(!act)return;logAct(act,e,a);return;}
   if(e.target.closest("#addt")){bside=side;setView("acts");window.scrollTo(0,$("v-acts").offsetTop-10);return;}
   const ql=e.target.closest("[data-qlog]");if(ql){const act=findAct(ql.dataset.qlog);if(act)logAct(act,e,ql);return;}
   const by=e.target.closest("[data-buy]");if(by){buyItem(by.dataset.buy);return;}
