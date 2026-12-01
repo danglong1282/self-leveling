@@ -95,7 +95,32 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .quest .top span{font-family:var(--display);font-size:13px;color:var(--muted)}
 .quest p{margin:0;font-size:13px;color:var(--muted)}
 .quest .top span{white-space:nowrap}
-.quest.done h2::after{content:" ✓";color:var(--c-xa)}
+.dqs{display:flex;flex-direction:column;gap:8px}
+.dq{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:3px;padding:6px 8px 6px 6px}
+.dq.ready{border-color:var(--gold);box-shadow:0 0 16px -6px var(--gold)}
+.dq.claimed{opacity:.6}
+.dqmain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:2px;text-align:left}
+.dqmain:disabled{cursor:default}
+.dq .ico{width:32px;height:32px;color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent);border:1px solid color-mix(in srgb,var(--cc) 35%,transparent)}
+.dq .ico .si{width:17px;height:17px}
+.dqt{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.dqn{grid-column:1/-1;font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dqn b{color:var(--muted);font-weight:600;font-size:12px}
+.dqbar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.dqbar i{display:block;height:100%;background:var(--cc);transition:width .4s}
+.dqc{font-family:var(--display);font-size:11px;color:var(--muted)}
+.dqr{flex:none;font-family:var(--display);font-weight:700;font-size:13px;color:var(--gold);display:inline-flex;align-items:center;gap:4px;padding:6px 8px}
+.dqr .si{width:14px;height:14px}
+.dqr.got{color:var(--c-xa)}
+.dqr.claim{border:0;border-radius:3px;color:#1a1405;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 16px rgba(240,192,83,.5);animation:pulse 1.4s ease-in-out infinite}
+.chest{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border:1px dashed var(--line2);border-radius:3px;background:rgba(240,192,83,.04)}
+.chest.ready{border-style:solid;border-color:var(--gold);box-shadow:0 0 18px -6px var(--gold)}
+.chest.claimed{opacity:.6}
+.chestic{width:26px;height:26px;color:var(--gold)}
+.cht{flex:1;min-width:0;font-family:var(--display);font-weight:600;font-size:14px;display:flex;flex-direction:column}
+.cht small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
+.chest .pips i{border-color:var(--gold)}.chest .pips i.on{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 
 /* tabs */
 .tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:4px}
@@ -344,9 +369,10 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
   </div>
 
   <div class="win quest" id="quest">
-    <div class="top"><h2>Thử thách ngày</h2><span class="num" id="qnum">0 / 100 XP</span></div>
-    <div class="bar"><div id="qfill" style="width:0%"></div></div>
-    <p id="qtext">Đạt +100 XP ròng hôm nay để giữ chuỗi ngày và tiến nhanh hơn.</p>
+    <div class="top"><h2>Nhiệm vụ ngày</h2><span class="num" id="qreset"></span></div>
+    <div class="dqs" id="dqs"></div>
+    <div class="chest" id="chest"></div>
+    <div class="qfoot"><p>Không bắt buộc. Bỏ lỡ cũng không bị trừ điểm.</p><button class="btn ghost sm" type="button" id="reroll"></button></div>
   </div>
 
   <div class="tabs" role="tablist">
@@ -514,7 +540,44 @@ const CATS={the:{n:"Thể chất",c:"var(--c-the)"},tri:{n:"Trí tuệ",c:"var(-
 const RANKS=[
   {min:1,n:"Tập Sự",c:"#9aa6a0"},{min:5,n:"Đồng",c:"#d08a52"},{min:10,n:"Bạc",c:"#d3dbd6"},
   {min:20,n:"Vàng",c:"#f0c053"},{min:35,n:"Bạch Kim",c:"#8fe0d2"},{min:50,n:"Kim Cương",c:"#86b8ff"},{min:75,n:"Huyền Thoại",c:"#ee72dd"}];
-const DAILY=100;
+const CHART_MIN=50;
+// ---------- daily quests: 3 picked from your own quests each day, bonus XP when done, nothing lost if missed ----------
+const CHEST_XP=20;
+function hashStr(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){return ()=>{seed=Math.imul(seed^seed>>>15,1|seed)+0x6D2B79F5|0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
+function dailyQuests(){const tk=dayKey(new Date());const r=profile.dqr&&profile.dqr.d===tk?profile.dqr.n:0;
+  const pool=profile.acts.filter(a=>a.x>0);if(!pool.length)return [];
+  const rand=rng(hashStr(tk+"|"+r+"|"+pool.length));const sh=pool.slice().sort((a,b)=>hashStr(a.id)-hashStr(b.id));
+  for(let i=sh.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]];}
+  const out=[],used=new Set();for(const a of sh){if(out.length>=3)break;if(used.has(cat(a.c))&&sh.length>6)continue;used.add(cat(a.c));out.push(a);}
+  for(const a of sh){if(out.length>=3)break;if(!out.includes(a))out.push(a);}
+  const todayE=allEntries().filter(e=>dayKey(new Date(e.t))===tk);
+  return out.map(a=>{const target=a.g?Math.max(1,Math.round(a.g*.6)):1;const reward=Math.max(5,Math.min(30,Math.round(a.x*target*.5)+5));
+    const done=todayE.filter(e=>e.a===a.id).length;const claimed=todayE.some(e=>e.a==="dq:"+a.id);return {a,target,reward,done,claimed};});}
+function claimQuest(id,ev,btn){const q=dailyQuests().find(x=>x.a.id===id);if(!q||q.claimed||q.done<q.target)return;
+  addBonus("dq:"+id,"Nhiệm vụ ngày: "+q.a.n,q.reward,q.a.c,ev,btn);}
+function claimChest(ev,btn){const qs=dailyQuests();const tk=dayKey(new Date());if(qs.length<3||!qs.every(q=>q.claimed))return;if(allEntries().some(e=>e.a==="dq:chest"&&dayKey(new Date(e.t))===tk))return;
+  addBonus("dq:chest","Rương nhiệm vụ ngày",CHEST_XP,"ky",ev,btn);}
+function addBonus(aid,name,x,c,ev,btn){const before=levelOf(totalXP()).L;const now=new Date(),k=monKey(now);
+  months[k]=(months[k]||[]).concat([{id:uid(),a:aid,n:name,x,c,t:now.getTime()}]);store.saveMonth(k);
+  const after=levelOf(totalXP()).L;floatNum("+"+x,ev,btn,"var(--gold)");burst(ev,btn,"#ffdf8a",26);if(after===before)sfx.up();render();
+  toast("Nhận thưởng +"+x+" XP","pos");if(after>before)overlay("up",after,(after-before)*PTS_PER_LV);}
+function renderQuests(){const qs=dailyQuests();const tk=dayKey(new Date());
+  const now=new Date(),mid=new Date(now);mid.setHours(24,0,0,0);const mins=Math.round((mid-now)/60000);
+  $("qreset").textContent="Làm mới sau "+Math.floor(mins/60)+"g "+pad(mins%60)+"p";
+  if(!qs.length){$("dqs").innerHTML='<p class="hint">Thêm vài nhiệm vụ ở tab Hôm nay để nhận nhiệm vụ ngày.</p>';$("chest").innerHTML="";$("reroll").hidden=true;return;}
+  $("dqs").innerHTML=qs.map(q=>{const ok=q.done>=q.target;const pct=Math.min(100,100*q.done/q.target);
+    return '<div class="dq'+(q.claimed?" claimed":ok?" ready":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'">'+
+      '<button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" '+(q.claimed?"disabled":"")+' aria-label="Ghi lại '+esc(q.a.n)+'"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+esc(q.a.n)+(q.target>1?' <b class="num">× '+q.target+'</b>':'')+'</span>'+
+      '<span class="dqbar"><i style="width:'+pct+'%"></i></span><span class="dqc num">'+Math.min(q.done,q.target)+'/'+q.target+'</span></span></button>'+
+      (q.claimed?'<span class="dqr got">'+svgI("check")+'Đã nhận</span>':ok?'<button type="button" class="dqr claim" data-qclaim="'+esc(q.a.id)+'">Nhận +'+q.reward+'</button>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join("");
+  const nClaimed=qs.filter(q=>q.claimed).length,chestGot=allEntries().some(e=>e.a==="dq:chest"&&dayKey(new Date(e.t))===tk);
+  $("chest").innerHTML='<svg class="si chestic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2M10 10v3h4v-3"/></svg><span class="cht">Rương thưởng<small>Hoàn thành cả 3 nhiệm vụ</small></span><span class="pips">'+qs.map((q,i)=>'<i class="'+(i<nClaimed?"on":"")+'"></i>').join("")+'</span>'+
+    (chestGot?'<span class="dqr got">'+svgI("check")+'Đã mở</span>':nClaimed>=3?'<button type="button" class="dqr claim" id="chestb">Mở +'+CHEST_XP+'</button>':'<span class="dqr num">+'+CHEST_XP+' XP</span>');
+  $("chest").className="chest"+(chestGot?" claimed":nClaimed>=3?" ready":"");
+  const used=profile.dqr&&profile.dqr.d===tk?profile.dqr.n:0;const anyStarted=qs.some(q=>q.done>0||q.claimed);
+  $("reroll").hidden=used>=1||anyStarted;$("reroll").innerHTML=svgI("trend")+"Đổi nhiệm vụ (1 lần/ngày)";
+}
 // [name, xp, group, daily goal (optional)] — small steps so every little action counts
 const DEFAULT_ACTS=[
   ["Uống 1 cốc nước",2,"the",8],["Đi bộ 1.000 bước",3,"the",8],["10 cái hít đất",3,"the",5],["20 cái squat",3,"the",5],
@@ -598,11 +661,11 @@ async function dbAdapter(){
   let chain=Promise.resolve();
   const q=fn=>{chain=chain.then(fn).catch(err=>{console.error(err);toast("Chưa lưu được: "+(err&&err.message||"lỗi mạng"),"neg");});return chain;};
   const snap=await Promise.race([pref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
-  if(snap.exists){const d=snap.data();profile={name:d.name||"Người chơi",acts:Array.isArray(d.acts)?d.acts.map(a=>({...a})):DEFAULT_ACTS.map(a=>({...a})),v:d.v||0,alloc:d.alloc&&typeof d.alloc==="object"?{...d.alloc}:{}};if(migrate(profile))q(()=>pref.set({name:profile.name,acts:profile.acts,v:3,alloc:profile.alloc}));}
+  if(snap.exists){const d=snap.data();profile={name:d.name||"Người chơi",acts:Array.isArray(d.acts)?d.acts.map(a=>({...a})):DEFAULT_ACTS.map(a=>({...a})),v:d.v||0,alloc:d.alloc&&typeof d.alloc==="object"?{...d.alloc}:{},dqr:d.dqr&&typeof d.dqr==="object"?{...d.dqr}:null};if(migrate(profile))q(()=>pref.set({name:profile.name,acts:profile.acts,v:3,alloc:profile.alloc}));}
   else{q(()=>pref.set({name:profile.name,acts:profile.acts,v:3}));}
   mcol.onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=d.data();m[d.id]=Array.isArray(v&&v.entries)?v.entries.slice():[];});months=m;render();},e=>{console.error(e);});
   return {kind:"db",
-    saveProfile:()=>q(()=>pref.set({name:profile.name,acts:profile.acts,v:3,alloc:profile.alloc||{}})),
+    saveProfile:()=>q(()=>pref.set({name:profile.name,acts:profile.acts,v:3,alloc:profile.alloc||{},dqr:profile.dqr||null})),
     saveMonth:(k)=>q(()=>mcol.doc(k).set({entries:months[k]||[]})),
     clearAll:()=>{const ks=Object.keys(months);months={};return q(async()=>{for(const k of ks)await mcol.doc(k).delete();});}};
 }
@@ -626,7 +689,7 @@ function logAct(a,ev,btn){
   render();
   if(after>before)overlay("up",after,(after-before)*PTS_PER_LV);
   else if(after<before)overlay("down",after);
-  else if(dBefore<DAILY&&todayNet()>=DAILY)toast("Thử thách ngày hoàn thành!","pos");
+  else{const q=dailyQuests().find(q=>q.a.id===a.id);if(q&&!q.claimed&&q.done===q.target)toast("Xong nhiệm vụ ngày! Bấm Nhận để lấy +"+q.reward+" XP","pos");}
   if(a.g){const tk=dayKey(new Date());const c=allEntries().filter(e=>e.a===a.id&&dayKey(new Date(e.t))===tk).length;if(c===a.g)toast((a.x>=0?"Đạt mục tiêu: ":"Chạm giới hạn: ")+a.n+" ("+c+"/"+a.g+")",a.x>=0?"pos":"neg");}
 }
 function removeEntry(id){
@@ -705,10 +768,7 @@ function render(){
   $("xpin").textContent=lv.rest;$("xpneed").textContent=lv.need;$("xptotal").textContent="Tổng "+tot+" XP";
   const td=dm[tk]||0;let wk=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);wk+=dm[dayKey(d)]||0;}
   setStat("today",td);setStat("week",wk);$("streak").textContent=streak(dm)+" ngày";
-  $("qnum").textContent=Math.max(0,Math.min(td,DAILY))+" / "+DAILY+" XP";
-  $("qfill").style.width=(100*Math.max(0,Math.min(1,td/DAILY))).toFixed(1)+"%";
-  $("quest").classList.toggle("done",td>=DAILY);
-  $("qtext").textContent=td>=DAILY?"Bạn đã giữ chuỗi ngày hôm nay. Làm thêm để lên cấp nhanh hơn.":"Còn "+(DAILY-Math.max(0,td))+" XP nữa để hoàn thành thử thách hôm nay.";
+  renderQuests();
 
   const todayEntries=allEntries().filter(e=>dayKey(new Date(e.t))===tk);
   const cnt={};todayEntries.forEach(e=>cnt[e.a]=(cnt[e.a]||0)+1);
@@ -740,16 +800,15 @@ function li(e,showDate){const d=new Date(e.t);const tm=showDate?pad(d.getDate())
 function renderProg(dm){
   const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push({d,v:dm[dayKey(d)]||0});}
   const W=640,H=240,pl=48,pr=8,pt=14,pb=34,iw=W-pl-pr,ih=H-pt-pb;
-  let mx=Math.max(DAILY,...days.map(x=>x.v)),mn=Math.min(0,...days.map(x=>x.v));
+  let mx=Math.max(CHART_MIN,...days.map(x=>x.v)),mn=Math.min(0,...days.map(x=>x.v));
   const step=niceStep((mx-mn)/4);mx=Math.ceil(mx/step)*step;mn=Math.floor(mn/step)*step;
   const y=v=>pt+ih*(mx-v)/(mx-mn),bw=iw/days.length;
   let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Biểu đồ XP ròng mỗi ngày"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdf8a"/><stop offset="1" stop-color="#c58f22"/></linearGradient></defs>';
   for(let v=mn;v<=mx;v+=step){s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(v===0?"#4a5550":"#1d2524")+'" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y(v)+6)+'" text-anchor="end">'+v+'</text>';}
-  s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(DAILY)+'" y2="'+y(DAILY)+'" stroke="#5fd0ad" stroke-width="1.5" stroke-dasharray="6 6" opacity=".7"/>';
   days.forEach((o,i)=>{const x=pl+i*bw+bw*.2,w=bw*.6,y0=y(0),y1=y(o.v);
     if(o.v!==0)s+='<rect x="'+x+'" y="'+Math.min(y0,y1)+'" width="'+w+'" height="'+Math.max(1,Math.abs(y1-y0))+'" fill="'+(o.v>0?"url(#bg1)":"#ef5d50")+'" rx="2"/>';
     if((days.length-1-i)%3===0)s+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+pad(o.d.getDate())+'/'+pad(o.d.getMonth()+1)+'</text>';});
-  $("chart").innerHTML=s+'</svg><p class="hint">Đường nét đứt màu xanh là mốc thử thách ngày (+'+DAILY+' XP).</p>';
+  $("chart").innerHTML=s+'</svg>';
   const L=levelOf(totalXP()).L;
   $("ranks").innerHTML=RANKS.map((r,i)=>{const nx=RANKS[i+1];const on=L>=r.min&&(!nx||L<nx.min);
     return '<div class="rk'+(on?" on":L<r.min?" lock":"")+'">'+emblem(r.c,on)+'<div><b style="color:'+r.c+'">'+r.n+'</b><span>Cấp '+r.min+(nx?"–"+(nx.min-1):"+")+'</span></div></div>';}).join("");
@@ -802,6 +861,10 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dat
 document.addEventListener("click",e=>{
   const a=e.target.closest(".act");if(a){const act=profile.acts.find(x=>x.id===a.dataset.id);if(!act)return;if(editMode){openSheet(act);return;}logAct(act,e,a);return;}
   if(e.target.closest("#addt")){openSheet(null);return;}
+  const ql=e.target.closest("[data-qlog]");if(ql){const act=profile.acts.find(x=>x.id===ql.dataset.qlog);if(act)logAct(act,e,ql);return;}
+  const qc=e.target.closest("[data-qclaim]");if(qc){claimQuest(qc.dataset.qclaim,e,qc);return;}
+  const cb2=e.target.closest("#chestb");if(cb2){claimChest(e,cb2);return;}
+  if(e.target.closest("#reroll")){const tk=dayKey(new Date());profile.dqr={d:tk,n:(profile.dqr&&profile.dqr.d===tk?profile.dqr.n:0)+1};store.saveProfile();render();toast("Đã đổi nhiệm vụ ngày");return;}
   const al=e.target.closest("[data-alloc]");if(al){allocate(al.dataset.alloc);return;}
   const rs=e.target.closest("#respec");if(rs){if(rs.dataset.armed){profile.alloc={};store.saveProfile();delete rs.dataset.armed;rs.textContent="Phân lại điểm";toast("Đã trả lại toàn bộ điểm. Phân bổ lại nhé.");render();}else{rs.dataset.armed="1";rs.textContent="Bấm lần nữa để trả hết điểm";setTimeout(()=>{if(rs.isConnected){delete rs.dataset.armed;rs.textContent="Phân lại điểm";}},4000);}return;}
   const sd=e.target.closest("#side button");if(sd){side=sd.dataset.side;filt="all";remember();render();return;}
