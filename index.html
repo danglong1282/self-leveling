@@ -606,6 +606,18 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
 :root[data-th="a_rb"]{--gold:#f0a8ff;--gold2:#ffffff;--bg:#0c0a14;--bgglow:#2a2042;--line:color-mix(in srgb,#f0a8ff 20%,transparent);--line2:color-mix(in srgb,#f0a8ff 42%,transparent);--fg:color-mix(in srgb,#f0a8ff 14%,#eef3f6);--muted:color-mix(in srgb,#f0a8ff 30%,#7f8d96)}
 :root[data-th="a_rb"] .tabs .pill,:root[data-th="a_rb"] .btn:not(.ghost){background:linear-gradient(90deg,#ff8a8a,#ffd98a,#8affb8,#8ac8ff,#d08aff)!important}
 html,body{transition:background-color .4s}
+
+/* collapsible cards */
+.colh{cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none}
+h2.colh{margin:0}
+[data-col] .colh::after{content:"Thu gọn";margin-left:auto;font-family:var(--body);font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);border:1px solid var(--line2);border-radius:3px;padding:3px 8px;flex:none}
+[data-col].col .colh::after{content:"Mở"}
+[data-col].col>:not(.colh):not(.aurfx):not(.scan){display:none!important}
+[data-col] .top.colh h2{flex:none}
+.qmini{display:none;font-family:var(--mono);font-size:13px;color:var(--gold)}
+[data-col].col .qmini{display:inline}
+#tcount{margin-left:auto;white-space:nowrap}#logtitle{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+[data-col="log"] .colh::after{margin-left:0}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -652,8 +664,8 @@ html,body{transition:background-color .4s}
   </div>
 
   <section id="v-today">
-  <div class="win quest" id="quest">
-    <div class="top"><h2>Nhiệm vụ hằng ngày</h2><span class="num" id="qreset"></span></div>
+  <div class="win quest" id="quest" data-col="quest">
+    <div class="top colh" role="button" tabindex="0"><h2>Nhiệm vụ hằng ngày</h2><span class="num" id="qreset"></span><span class="num qmini" id="qmini"></span></div>
     <p class="qsub" id="qsub"></p>
     <div class="sysq" id="sysq"></div>
     <div class="dqs" id="dqs"></div>
@@ -663,7 +675,7 @@ html,body{transition:background-color .4s}
   </div>
 
   <div class="win card"><details id="otherd"><summary><h2>Việc khác <span class="label num" id="othercount"></span></h2></summary><div class="dqs" id="others"></div><p class="hint" style="margin-top:8px">Muốn thêm việc thì vào tab Bảng NV.</p></details></div>
-  <div class="win card"><h2>Cạm bẫy</h2><div class="traps" id="traps"></div></div>
+  <div class="win card" data-col="traps"><h2 class="colh" role="button" tabindex="0">Cạm bẫy</h2><div class="traps" id="traps"></div></div>
     <div class="win boss" id="boss" hidden></div>
     <div class="dayrow" id="dayrow" hidden><span class="label">Ghi cho</span><div class="seg2 mini" id="dayseg"><button type="button" data-d="0" aria-pressed="true">Hôm nay</button><button type="button" data-d="1" aria-pressed="false">Hôm qua</button></div><span class="daynote" id="daynote"></span></div>
     <div class="tbar" hidden>
@@ -673,7 +685,7 @@ html,body{transition:background-color .4s}
     <p class="sidehint good" id="sidehint" hidden></p>
     <div class="chips filt" id="filt" hidden></div>
     <div class="tiles" id="tiles" hidden></div>
-    <div class="win card"><h2><span id="logtitle">Nhật ký hành trình</span> <span class="label" id="tcount" style="float:right"></span></h2><ul class="log" id="tlog"></ul></div>
+    <div class="win card" data-col="log"><h2 class="colh" role="button" tabindex="0"><span id="logtitle">Nhật ký hành trình</span> <span class="label" id="tcount"></span></h2><ul class="log" id="tlog"></ul></div>
   </section>
 
   <section id="v-stats" hidden>
@@ -1021,7 +1033,7 @@ function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayK
       '<span class="dqbar qbar"><i style="width:'+pct+'%"></i><u style="left:50%"></u><u style="left:75%"></u></span><span class="dqc num">'+q.done+'/'+q.target+(lvl===2?' <em class="tag2">ĐỘT PHÁ</em>':lvl===1?' <em class="tag1">VƯỢT</em>':'')+'</span></span></button>'+
       right+'</div>';}).join("");
   if(!m.ky)h+='<button type="button" class="dqempty" id="mpickky">'+svgI("shield")+'<span><b>Chọn nhiệm vụ Ý chí</b><small>Ví dụ: Dậy ngay khi báo thức kêu, Ngủ trước 23h, Làm việc khó nhất trước 12h</small></span></button>';
-  $("dqs").innerHTML=h;
+  $("dqs").innerHTML=h;$("qmini").textContent=qs.length?qs.filter(q=>q.claimed).length+"/"+qs.length:"";
   const nClaimed=qs.filter(q=>q.claimed).length,need=qs.length,chestGot=need&&nClaimed>=need;
   $("chest").innerHTML=need?'<svg class="si chestic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2M10 10v3h4v-3"/></svg><span class="cht">Hoàn thành hôm nay</span><span class="pips">'+qs.map((q,i)=>'<i class="'+(i<nClaimed?"on":"")+'"></i>').join("")+'</span>'+
     (chestGot?'<span class="dqr got">'+svgI("check")+'</span>':'<span class="dqr num" style="color:var(--muted)!important">'+nClaimed+'/'+need+'</span>'):"";
@@ -1053,6 +1065,13 @@ function renderShop(){const g=gold(),v=inv();$("goldv").textContent=nf(g);
   $("shop").innerHTML=SHOP.map(it=>'<div class="shi"><span class="ico">'+svgI(it.i)+'</span><span class="bt"><b>'+it.n+'</b><small>'+it.d+'</small></span><span class="shb"><button type="button" class="btn sm" data-buy="'+it.id+'"'+(g<it.p?' disabled':'')+'>'+svgI("coin")+it.p+'</button>'+
     (v[it.id]?'<button type="button" class="btn ghost sm" data-use="'+it.id+'">Dùng ('+v[it.id]+')</button>':'')+'</span></div>').join("");
   const L=levelOf(totalXP()).L,o=own(),e=eqOf();$("frames").innerHTML=FRAMES.map(it=>swatch(it,L,o,e,"fr")).join("");$("auras").innerHTML=AURAS.map(it=>swatch(it,L,o,e,"au")).join("");}
+
+// ---------- collapsible cards on the Today tab (remembered per device) ----------
+function colState(){try{return JSON.parse(localStorage.getItem("sl-col")||"{}");}catch(e){return {};}}
+function toggleCol(el){if(!el)return;const st=colState();const on=!el.classList.contains("col");el.classList.toggle("col",on);st[el.dataset.col]=on;try{localStorage.setItem("sl-col",JSON.stringify(st));}catch(e){}}
+function restoreCol(){const st=colState();document.querySelectorAll("[data-col]").forEach(el=>el.classList.toggle("col",!!st[el.dataset.col]));}
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("colh")){e.preventDefault();toggleCol(e.target.closest("[data-col]"));}});
+setTimeout(restoreCol,0);
 
 // ---------- cosmetics: bought with gold, locked behind rank ----------
 const FRAMES=[{id:"f_br",n:"Đồng",L:5,p:300,c:"#d08a5a"},{id:"f_ag",n:"Bạc",L:10,p:800,c:"#c9d4dc"},{id:"f_au",n:"Vàng",L:20,p:2000,c:"#ffd77a"},
@@ -1526,6 +1545,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#addt")){bside=side;setView("acts");window.scrollTo(0,$("v-acts").offsetTop-10);return;}
   const qv=e.target.closest("[data-qlv]");if(qv){setLevel(qv.dataset.qlv,+qv.dataset.i,e,qv);return;}
   const ql=e.target.closest("[data-qlog]");if(ql){const act=findAct(ql.dataset.qlog);if(act)logAct(act,e,ql);return;}
+  const ch=e.target.closest(".colh");if(ch){toggleCol(ch.closest("[data-col]"));return;}
   const by=e.target.closest("[data-buy]");if(by){buyItem(by.dataset.buy);return;}
   const cs=e.target.closest("[data-cos]");if(cs){cosTap(cs.dataset.cos);return;}
   const ct=e.target.closest("[data-cast]");if(ct){castTrophy(ct.dataset.cast);return;}
