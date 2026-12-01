@@ -673,6 +673,12 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 .trap span{flex:1;min-width:0;line-height:1.3}
 .trap b{flex:none;min-width:30px;text-align:right}
 .trap i{flex:none}
+
+/* power · gold line aligned */
+#nextr{display:flex;align-items:center;flex-wrap:wrap;gap:8px;line-height:1}
+#nextr>span{display:inline-flex;align-items:center;gap:4px;line-height:1}
+#nextr .goldm .si{width:14px;height:14px;display:block}
+#nextr .nsep{width:3px;height:3px;border-radius:50%;background:var(--muted);opacity:.7}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -1465,7 +1471,7 @@ function render(){
   $("rank").innerHTML=emblem(rk.c,true)+'<span>Bậc '+esc(rk.n)+'</span>';applyCos();
   const sc=sheetCalc();
   const tt=ACH.find(x=>x.id===profile.title);$("ptitle").hidden=!tt;if(tt)$("ptitle").innerHTML=svgI(tt.i)+esc(tt.n);
-  $("nextr").innerHTML=(profile.cls?'<span class="clsb" style="--cc:'+CATS[profile.cls].c+'">'+svgI(CLS[profile.cls].i)+CLS[profile.cls].n+'</span> ':'')+'<span class="pwmini num">Lực chiến '+nf(sc.power)+'</span> · <span class="goldm num">'+svgI("coin")+nf(gold())+'</span>';
+  $("nextr").innerHTML=(profile.cls?'<span class="clsb" style="--cc:'+CATS[profile.cls].c+'">'+svgI(CLS[profile.cls].i)+CLS[profile.cls].n+'</span>':'')+'<span class="pwmini num">Lực chiến '+nf(sc.power)+'</span><i class="nsep"></i><span class="goldm num">'+svgI("coin")+nf(gold())+'</span>';
   $("tbadge").hidden=!sc.free;$("tbadge").textContent=sc.free;
   if(view==="stats")renderStats(sc);
   const pct=lv.rest/lv.need;
