@@ -707,22 +707,22 @@ function renderQuests(){const qs=dailyQuests();const tk=dayKey(new Date());
 // ---------- system quest catalog: the system sets the XP, players only choose which ones to accept ----------
 // [id, name, xp, group, daily goal, icon]
 const SYS=[
-  ["q_wat","Uống một cốc nước",2,"the",8,"water"],["q_mov","Vận động 10 phút",5,"the",3,"steps"],["q_trn","Buổi luyện tập",25,"the",0,"dumbbell"],
-  ["q_eat","Bữa ăn lành mạnh",5,"the",3,"apple"],["q_str","Giãn cơ",3,"the",2,"stretch"],
-  ["q_red","Đọc sách 10 phút",5,"tri",4,"book"],["q_lrn","Phiên học tập trung",10,"tri",4,"timer"],["q_new","Học một điều mới",5,"tri",3,"bulb"],
-  ["q_brt","Hít thở sâu",2,"tam",5,"breath"],["q_med","Thiền định",5,"tam",2,"lotus"],["q_jrn","Viết nhật ký",8,"tam",1,"pen"],["q_out","Ra ngoài trời",3,"tam",2,"sun"],
-  ["q_wak","Dậy đúng giờ",10,"ky",1,"alarm"],["q_tdy","Dọn dẹp 5 phút",3,"ky",3,"brush"],["q_smt","Xử lý một việc tồn đọng",5,"ky",3,"task"],
-  ["q_hrd","Hạ gục việc khó nhất ngày",30,"ky",1,"trophy"],["q_slp","Ngủ đúng giờ",15,"ky",1,"moon"],
-  ["q_msg","Hỏi thăm một người",3,"xa",3,"msg"],["q_tks","Cảm ơn hoặc khen ai đó",2,"xa",3,"heart"],["q_hlp","Giúp đỡ một người",15,"xa",0,"help"],["q_fam","Dành thời gian cho gia đình",15,"xa",1,"call"],
-  ["q_tsk","Hoàn thành một đầu việc",5,"tc",5,"briefcase"],["q_skl","Rèn kỹ năng nghề",15,"tc",2,"code"],["q_mny","Ghi chép chi tiêu",5,"tc",1,"wallet"],
-  ["q_sav","Để dành một khoản tiền",5,"tc",1,"coin"],["q_net","Mở rộng quan hệ",10,"tc",0,"users"],
-  ["t_scr","Sa đà màn hình 30 phút",-5,"ky",0,"phone"],["t_snz","Nướng thêm sau báo thức",-3,"ky",0,"snooze"],["t_pro","Trì hoãn việc quan trọng",-20,"ky",0,"hourglass"],["t_lat","Thức khuya",-20,"ky",0,"late"],
-  ["t_sug","Đồ uống có đường",-5,"the",0,"soda"],["t_jnk","Ăn uống thiếu lành mạnh",-10,"the",0,"burger"],["t_sub","Dùng chất gây hại",-15,"the",0,"cig"],["t_sit","Ngồi lì cả ngày",-10,"the",0,"tv"],
-  ["t_ang","Mất bình tĩnh với người khác",-15,"xa",0,"angry"],["t_neg","Than phiền, nói xấu",-5,"xa",0,"msg"],
-  ["t_buy","Chi tiêu bốc đồng",-15,"tc",0,"cart"],["t_dl","Trễ hạn công việc",-20,"tc",0,"briefcase"]
+  ["q_wat","Uống 1 cốc nước",2,"the",8,"water"],["q_mov","Đi bộ 1.000 bước",3,"the",8,"steps"],["q_trn","Tập thể dục 30 phút",25,"the",0,"dumbbell"],
+  ["q_eat","Ăn 1 phần rau hoặc trái cây",3,"the",5,"apple"],["q_str","Giãn cơ 5 phút",3,"the",2,"stretch"],
+  ["q_red","Đọc 5 trang sách",5,"tri",6,"book"],["q_lrn","Học tập trung 25 phút",10,"tri",4,"timer"],["q_new","Học 5 từ vựng mới",5,"tri",2,"lang"],
+  ["q_brt","Hít thở sâu 1 phút",2,"tam",5,"breath"],["q_med","Thiền 5 phút",5,"tam",2,"lotus"],["q_jrn","Viết 3 điều biết ơn",5,"tam",1,"pen"],["q_out","Ra ngoài nắng 10 phút",3,"tam",2,"sun"],
+  ["q_wak","Dậy ngay khi báo thức kêu",10,"ky",1,"alarm"],["q_tdy","Dọn giường",3,"ky",1,"bed"],["q_smt","Làm 1 việc đang trì hoãn",5,"ky",3,"task"],
+  ["q_hrd","Làm việc khó nhất trước 12h",30,"ky",1,"trophy"],["q_slp","Ngủ trước 23h",15,"ky",1,"moon"],
+  ["q_msg","Nhắn hỏi thăm 1 người",3,"xa",3,"msg"],["q_tks","Cảm ơn hoặc khen 1 người",2,"xa",3,"heart"],["q_hlp","Giúp đỡ 1 người",15,"xa",0,"help"],["q_fam","Gọi điện cho gia đình",15,"xa",1,"call"],
+  ["q_tsk","Hoàn thành 1 đầu việc",5,"tc",5,"briefcase"],["q_skl","Học kỹ năng nghề 30 phút",15,"tc",2,"code"],["q_mny","Ghi lại chi tiêu trong ngày",5,"tc",1,"wallet"],
+  ["q_sav","Bỏ ống 50.000đ",5,"tc",1,"coin"],["q_net","Nhắn tin kết nối 1 người trong ngành",10,"tc",0,"users"],
+  ["t_scr","Lướt mạng xã hội 15 phút",-5,"ky",0,"phone"],["t_snz","Tắt báo thức ngủ tiếp",-3,"ky",0,"snooze"],["t_pro","Dời việc quan trọng sang mai",-20,"ky",0,"hourglass"],["t_lat","Thức quá 0h",-20,"ky",0,"late"],
+  ["t_sug","Uống 1 ly nước ngọt hoặc trà sữa",-5,"the",0,"soda"],["t_jnk","Ăn 1 bữa đồ chiên hoặc đồ ăn nhanh",-10,"the",0,"burger"],["t_sub","Hút thuốc hoặc uống rượu bia",-15,"the",0,"cig"],["t_sit","Ngồi liền 2 tiếng không đứng dậy",-10,"the",0,"tv"],
+  ["t_ang","Cáu gắt với ai đó",-15,"xa",0,"angry"],["t_neg","Nói xấu sau lưng người khác",-5,"xa",0,"msg"],
+  ["t_buy","Mua đồ ngoài kế hoạch",-15,"tc",0,"cart"],["t_dl","Trễ deadline",-20,"tc",0,"briefcase"]
 ].map(r=>{const o={id:r[0],n:r[1],x:r[2],c:r[3],i:r[5],sys:1};if(r[4])o.g=r[4];return o;});
 const SYS_BY={};SYS.forEach(a=>SYS_BY[a.id]=a);
-const SYS_DESC={t_scr:"Mạng xã hội, game, phim không chủ đích",t_sub:"Thuốc lá, rượu bia, chất kích thích",q_trn:"Tập luyện từ 30 phút",q_lrn:"25 phút không xao nhãng",q_skl:"30 phút học hoặc luyện nghề",q_hrd:"Việc ngại nhất trong danh sách",t_jnk:"Đồ chiên, đồ ăn nhanh, ăn quá no"};
+const SYS_DESC={q_hrd:"Việc ngại nhất trong danh sách hôm nay",q_lrn:"25 phút không mở điện thoại",t_scr:"Mỗi 15 phút lướt không chủ đích",q_sav:"Hoặc chuyển vào tài khoản tiết kiệm"};
 // self-set quests: the player names it, the system prices it by difficulty
 const TIERS_GOOD=[["Dễ",3],["Vừa",8],["Khó",20]],TIERS_BAD=[["Nhẹ",5],["Vừa",15],["Nặng",30]],MAX_CUSTOM=12;
 const tierX=(sign,t)=>sign*(sign>0?TIERS_GOOD:TIERS_BAD)[Math.max(0,Math.min(2,t|0))][1];
