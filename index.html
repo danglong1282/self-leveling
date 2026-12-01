@@ -308,6 +308,13 @@ input,select{font:inherit;background:rgba(0,0,0,.35);color:var(--fg);border:1px 
 .sqh .si{width:14px;height:14px;color:#8fe0d2;align-self:center}.sqh b{font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;color:#8fe0d2;font-size:12px}
 .dq.sq{border-color:rgba(143,224,210,.45);background:linear-gradient(90deg,rgba(143,224,210,.08),rgba(0,0,0,.25))}
 #bside{margin-bottom:4px}
+.slots{margin:4px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:rgba(240,192,83,.04)}
+.slh{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--display);font-size:13px}.slh b{letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-size:12px}
+.slh .num{font-weight:700}.slh .full{color:var(--gold)}
+.slp{display:flex;gap:4px;margin:8px 0 6px}.slp i{flex:1;height:7px;border-radius:2px;background:rgba(255,255,255,.08)}.slp i.on{background:linear-gradient(180deg,var(--gold2),var(--gold))}.slp i.over{background:#b8443a}
+.chest:empty{display:none}
+.slots small{font-size:11.5px;color:var(--muted)}
+.brw.lk .tk{opacity:.6;border-style:dashed}
 .mrow{display:grid;grid-template-columns:1fr 70px 64px 120px auto;gap:6px;align-items:center}
 .tbar{display:flex;gap:8px;align-items:stretch}
 .seg2{display:flex;flex:1;padding:3px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:4px;gap:3px}
@@ -514,6 +521,7 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
       <h2>Bảng nhiệm vụ</h2>
       <div class="seg2" id="bside" role="group" aria-label="Loại"><button type="button" data-b="good" aria-pressed="true"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Nhiệm vụ</button><button type="button" data-b="bad" aria-pressed="false"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8c0 3 1.5 4.5 3 5.5V20h10v-3.5c1.5-1 3-2.5 3-5.5a8 8 0 0 0-8-8z"/><circle cx="9" cy="11.5" r="1.7"/><circle cx="15" cy="11.5" r="1.7"/></svg>Cạm bẫy</button></div>
       <p class="hint" id="bhint"></p>
+      <div class="slots" id="slots"></div>
       <div id="board"></div>
     </div>
     <div class="win card">
@@ -721,6 +729,19 @@ const tierX=(sign,t)=>sign*(sign>0?TIERS_GOOD:TIERS_BAD)[Math.max(0,Math.min(2,t
 const tierOf=x=>{const a=Math.abs(x);return x>=0?(a<=4?0:a<=12?1:2):(a<=8?0:a<=20?1:2);};
 // v1-v3 defaults (ids s0..s45) map onto the catalog so focus quests survive the upgrade
 const OLD_MAP="q_wat q_mov q_trn q_trn q_str q_eat q_trn q_red q_new q_lrn q_new q_brt q_med q_jrn q_out q_tdy q_wak q_tdy q_smt q_slp q_hrd q_msg q_tks q_hlp q_fam t_scr t_snz t_pro t_lat t_sug t_jnk t_sub t_sub t_ang q_tsk q_mny q_sav q_skl q_skl q_skl q_net q_mny t_buy t_dl t_dl t_buy".split(" ");
+// start small: one quest per group plus the three most common traps; quest slots open up with level
+const STARTER=["q_wat","q_red","q_brt","q_slp","q_msg","q_tsk","t_scr","t_lat","t_jnk"];
+const slotsAt=L=>6+Math.floor((Math.max(1,L)-1)/2);
+const nextSlotLv=L=>{let n=L+1;while(slotsAt(n)===slotsAt(L))n++;return n;};
+const usedSlots=()=>profile.acts.filter(a=>a.x>0).length;
+// v4 -> v5: keep only what the player has actually used (plus starters when that is little), once entries are loaded
+function applyTrim(p){if(p.v>=5)return false;const used=new Set();
+  for(const k in months)for(const e of months[k]){const m=/^s(\d+)$/.exec(e.a||"");used.add(m?OLD_MAP[+m[1]]:e.a);}
+  (p.dq||[]).forEach(d=>used.add(d.id));
+  const keep=SYS.filter(a=>used.has(a.id)&&(p.on||[]).includes(a.id)).map(a=>a.id);
+  let good=keep.filter(id=>SYS_BY[id].x>0).length+(p.custom||[]).filter(a=>a.x>0).length;
+  const out=new Set(keep);for(const id of STARTER){const a=SYS_BY[id];if(a.x<0)out.add(id);else if(good<6&&!out.has(id)){out.add(id);good++;}}
+  p.on=SYS.map(a=>a.id).filter(id=>out.has(id));p.v=5;syncActs(p);return true;}
 function syncActs(p){p.acts=(p.on||[]).filter(id=>SYS_BY[id]).map(id=>({...SYS_BY[id]})).concat((p.custom||[]).map(a=>({...a,cu:1})));return p;}
 function migrate(p){if(p.v>=4&&Array.isArray(p.on)){syncActs(p);return false;}
   const old=Array.isArray(p.acts)?p.acts:[];
@@ -730,7 +751,7 @@ function migrate(p){if(p.v>=4&&Array.isArray(p.on)){syncActs(p);return false;}
   const seen=new Set();p.dq=(p.dq||[]).map(d=>({...d,id:remap(d.id)})).filter(d=>d.id&&!seen.has(d.id)&&seen.add(d.id));
   p.v=4;syncActs(p);return true;}
 
-let profile=syncActs({name:"Người chơi",on:SYS.map(a=>a.id),custom:[],v:4});
+let profile=syncActs({name:"Người chơi",on:STARTER.slice(),custom:[],v:5});
 let months={};
 let store=null;
 let view="today",side="good",filt="all",dayOff=0,bside="good";
@@ -775,18 +796,18 @@ const nf=n=>n.toLocaleString("vi-VN");
 
 // ---------- storage ----------
 const PROF_KEYS=["name","on","custom","v","alloc","dq","title","rem"];
-function profDoc(){return {name:profile.name,on:profile.on||[],custom:profile.custom||[],v:4,alloc:profile.alloc||{},dq:profile.dq||[],title:profile.title||"",rem:profile.rem||""};}
+function profDoc(){return {name:profile.name,on:profile.on||[],custom:profile.custom||[],v:profile.v||5,alloc:profile.alloc||{},dq:profile.dq||[],title:profile.title||"",rem:profile.rem||""};}
 function profFrom(d){d=d||{};const p={name:String(d.name||"Người chơi").slice(0,40),acts:Array.isArray(d.acts)?d.acts.map(a=>({...a})):[],v:d.v||0,
   on:Array.isArray(d.on)?d.on.filter(x=>typeof x==="string"):undefined,custom:Array.isArray(d.custom)?d.custom.filter(a=>a&&a.n&&typeof a.x==="number").map(a=>({...a})):[],
   alloc:d.alloc&&typeof d.alloc==="object"?{...d.alloc}:{},dq:Array.isArray(d.dq)?d.dq.map(x=>({...x})):[],title:typeof d.title==="string"?d.title:"",rem:typeof d.rem==="string"?d.rem:""};
-  if(!p.on&&!p.acts.length&&!d.v)p.v=4;if(!p.on&&p.v>=4)p.on=SYS.map(a=>a.id);migrate(p);return p;}
+  if(!p.on&&!p.acts.length&&!d.v)p.v=5;if(!p.on&&p.v>=4)p.on=STARTER.slice();migrate(p);return p;}
 function localAdapter(){
   const K="so-thang-cap-v1";
   try{const raw=localStorage.getItem(K);if(raw){const s=JSON.parse(raw);if(s.profile)profile=s.profile;if(!profile.custom)profile.custom=[];if(s.months)months=s.months;}}catch(e){}
-  if(migrate(profile))setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify({profile,months}));}catch(e){}},0);
+  if(migrate(profile)|applyTrim(profile))setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify({profile,months}));}catch(e){}},0);
   const save=()=>{try{localStorage.setItem(K,JSON.stringify({profile,months}));}catch(e){}};
   return {kind:"local",saveProfile:save,saveMonth:save,clearAll:()=>{months={};save();},
-    importAll:async(data)=>{profile=profFrom(data.profile);months={};for(const k in data.months)months[k]=data.months[k].slice();save();}};
+    importAll:async(data)=>{profile=profFrom(data.profile);months={};for(const k in data.months)months[k]=data.months[k].slice();applyTrim(profile);save();}};
 }
 async function dbAdapter(){
   const db=await claude.use("db"); const user=await claude.use("user");
@@ -800,10 +821,10 @@ async function dbAdapter(){
   const snap=await Promise.race([pref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
   if(snap.exists){const raw=snap.data()||{};profile=profFrom(raw);if(!Array.isArray(raw.on))q(()=>pref.set(profDoc()));}
   else{q(()=>pref.set(profDoc()));}
-  mcol.onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=d.data();m[d.id]=Array.isArray(v&&v.entries)?v.entries.slice():[];});months=m;render();},e=>{console.error(e);});
+  mcol.onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=d.data();m[d.id]=Array.isArray(v&&v.entries)?v.entries.slice():[];});months=m;if(applyTrim(profile))q(()=>pref.set(profDoc()));render();},e=>{console.error(e);});
   return {kind:"db",
     saveProfile:()=>q(()=>pref.set(profDoc())),
-    importAll:async(data)=>{const old=Object.keys(months);profile=profFrom(data.profile);months={};for(const k in data.months)months[k]=data.months[k].slice();
+    importAll:async(data)=>{const old=Object.keys(months);profile=profFrom(data.profile);months={};for(const k in data.months)months[k]=data.months[k].slice();applyTrim(profile);
       q(()=>pref.set(profDoc()));for(const k of Object.keys(months))q(()=>mcol.doc(k).set({entries:months[k]}));for(const k of old)if(!months[k])q(()=>mcol.doc(k).delete());await chain;},
     saveMonth:(k)=>q(()=>mcol.doc(k).set({entries:months[k]||[]})),
     clearAll:()=>{const ks=Object.keys(months);months={};return q(async()=>{for(const k of ks)await mcol.doc(k).delete();});}};
@@ -827,7 +848,7 @@ function logAct(a,ev,btn){
   if(after<before){const lost=reconcileAlloc();if(lost)setTimeout(()=>toast("Mất "+lost+" điểm chỉ số vì hạ cấp","neg"),400);}
   burst(ev,btn,a.x>=0?"#f0c053":"#ef5d50",a.x>=0?14:8);
   render();
-  if(after>before)overlay("up",after,(after-before)*PTS_PER_LV);
+  if(after>before){overlay("up",after,(after-before)*PTS_PER_LV);if(slotsAt(after)>slotsAt(before))setTimeout(()=>toast("Mở thêm "+(slotsAt(after)-slotsAt(before))+" ô nhiệm vụ!","pos"),1800);}
   else if(after<before)overlay("down",after);
   else{const q=dailyQuests().find(q=>q.a.id===a.id);if(q&&!q.claimed&&q.done===q.target)toast("Xong nhiệm vụ ngày! Bấm Nhận để lấy +"+q.reward+" XP","pos");}
   if(a.g){const tk=dayKey(new Date());const c=allEntries().filter(e=>e.a===a.id&&dayKey(new Date(e.t))===tk).length;if(c===a.g)toast((a.x>=0?"Đạt mục tiêu: ":"Chạm giới hạn: ")+a.n+" ("+c+"/"+a.g+")",a.x>=0?"pos":"neg");}
@@ -999,20 +1020,22 @@ function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(Math.max(r,1))));
 function catOpts(sel){return Object.keys(CATS).map(k=>'<option value="'+k+'"'+(k===sel?" selected":"")+'>'+CATS[k].n+'</option>').join("");}
 function renderBoard(){
   document.querySelectorAll("#bside button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.b===bside)));
-  const on=new Set(profile.on||[]),good=bside==="good";
+  const on=new Set(profile.on||[]),good=bside==="good",L=levelOf(totalXP()).L,sl=slotsAt(L),us=usedSlots(),full=us>=sl;
+  $("slots").hidden=!good;$("slots").innerHTML='<div class="slh"><b>Ô nhiệm vụ</b><span class="num'+(full?" full":"")+'">'+us+' / '+sl+'</span></div><div class="slp">'+Array.from({length:Math.max(sl,us)},(_,i)=>'<i class="'+(i<us?"on":"")+(i>=sl?" over":"")+'"></i>').join("")+'</div><small>Cấp '+nextSlotLv(L)+' mở thêm 1 ô. Nhiệm vụ tự đặt cũng chiếm ô.</small>';
   $("bhint").innerHTML=good?"Hệ thống định sẵn phần thưởng. Ngươi chỉ chọn nhận nhiệm vụ nào để theo đuổi.":"Chỉ những cạm bẫy ngươi khai báo mới hiện ra để ghi lại. Khai báo thật lòng thì mới mạnh lên được.";
   $("board").innerHTML=Object.keys(CATS).map(k=>{const items=SYS.filter(a=>a.c===k&&(good?a.x>0:a.x<0));if(!items.length)return "";
     return '<div class="bgrp" style="--cc:'+CATS[k].c+'"><div class="bgh">'+svgI(CAT_IC[k])+CATS[k].n+' <span class="num">'+items.filter(a=>on.has(a.id)).length+'/'+items.length+'</span></div>'+
-      items.map(a=>{const t=on.has(a.id);return '<button type="button" class="brw'+(t?" on":"")+(a.x<0?" bad":"")+'" data-take="'+a.id+'" aria-pressed="'+t+'"><span class="ico">'+svgI(actIcon(a))+'</span><span class="bt"><b>'+esc(a.n)+'</b>'+
+      items.map(a=>{const t=on.has(a.id),lk=!t&&good&&full;return '<button type="button" class="brw'+(t?" on":"")+(lk?" lk":"")+(a.x<0?" bad":"")+'" data-take="'+a.id+'" aria-pressed="'+t+'"><span class="ico">'+svgI(actIcon(a))+'</span><span class="bt"><b>'+esc(a.n)+'</b>'+
         '<small><i class="bx num '+(a.x<0?"neg":"pos")+'">'+(a.x<0?"−":"+")+Math.abs(a.x)+' XP</i>'+(a.g?' · '+(a.x>0?"Mục tiêu ":"Giới hạn ")+a.g+" lần/ngày":"")+(SYS_DESC[a.id]?' · '+esc(SYS_DESC[a.id]):'')+'</small></span>'+
-        '<span class="tk">'+(t?svgI("check")+(good?"Đã nhận":"Đã khai"):(good?"Nhận":"Khai báo"))+'</span></button>';}).join("")+'</div>';}).join("");
+        '<span class="tk">'+(t?svgI("check")+(good?"Đã nhận":"Đã khai"):lk?"Hết ô":(good?"Nhận":"Khai báo"))+'</span></button>';}).join("")+'</div>';}).join("");
   const cu=(profile.custom||[]);
   $("clist").innerHTML=cu.length?cu.map(a=>'<button type="button" class="brw on'+(a.x<0?" bad":"")+'" data-cedit="'+esc(a.id)+'" style="--cc:'+CATS[cat(a.c)].c+'"><span class="ico">'+svgI(actIcon(a))+'</span><span class="bt"><b>'+esc(a.n)+'</b><small><i class="bx num '+(a.x<0?"neg":"pos")+'">'+(a.x<0?"−":"+")+Math.abs(a.x)+' XP</i> · '+CATS[cat(a.c)].n+' · '+(a.x>=0?TIERS_GOOD:TIERS_BAD)[tierOf(a.x)][0]+(a.g?' · '+a.g+' lần/ngày':'')+'</small></span><span class="tk">'+svgI("edit")+'</span></button>').join(""):'<p class="hint">Chưa có. Dùng khi kho của hệ thống thiếu việc riêng của ngươi, ví dụ luyện đàn.</p>';
   $("cnew").innerHTML=svgI("plus")+"Tạo nhiệm vụ tự đặt <span class=\"num\">("+cu.length+"/"+MAX_CUSTOM+")</span>";
 }
 function toggleTake(id){const a=SYS_BY[id];if(!a)return;const on=new Set(profile.on||[]);
   if(on.has(id)){on.delete(id);profile.dq=(profile.dq||[]).filter(d=>d.id!==id);toast((a.x>0?"Đã bỏ nhiệm vụ: ":"Đã gỡ cạm bẫy: ")+a.n);}
-  else{on.add(id);if(a.x>0)sfx.good(10);toast((a.x>0?"Đã nhận nhiệm vụ: ":"Đã khai báo cạm bẫy: ")+a.n,a.x>0?"pos":"neg");}
+  else{if(a.x>0){const L=levelOf(totalXP()).L;if(usedSlots()>=slotsAt(L)){sfx.bad(5);toast("Hết ô. Cấp "+nextSlotLv(L)+" mở thêm ô","neg");return;}}
+    on.add(id);if(a.x>0)sfx.good(10);toast((a.x>0?"Đã nhận nhiệm vụ: ":"Đã khai báo cạm bẫy: ")+a.n,a.x>0?"pos":"neg");}
   profile.on=SYS.map(x=>x.id).filter(x=>on.has(x));syncActs(profile);store.saveProfile();render();}
 
 // ---------- system order: one quest a day aimed at the weakest stat ----------
@@ -1108,6 +1131,7 @@ $("sheet").addEventListener("click",e=>{
 $("sheet").addEventListener("input",e=>{if(e.target.id==="sn"&&sh&&!sh.i){const b=document.querySelector('#sico .ip[data-i=""]');if(b)b.innerHTML=svgI(guessIcon(e.target.value)||CAT_IC[sh.c])+"<small>Tự động</small>";}});
 $("sf").addEventListener("submit",e=>{e.preventDefault();const n=$("sn").value.trim();if(!n){toast("Nhập tên việc","neg");return;}
   const x=tierX(sh.sign,sh.t);profile.custom=profile.custom||[];
+  const wasGood=sh.id&&(profile.custom.find(v=>v.id===sh.id)||{}).x>0;if(x>0&&!wasGood){const L=levelOf(totalXP()).L;if(usedSlots()>=slotsAt(L)){toast("Hết ô nhiệm vụ. Bỏ bớt một cái trước nhé","neg");return;}}
   if(sh.id){const a=profile.custom.find(v=>v.id===sh.id);if(a){a.n=n;a.x=x;a.c=sh.c;if(sh.g)a.g=sh.g;else delete a.g;if(sh.i)a.i=sh.i;else delete a.i;}}
   else{const na={id:uid(),n,x,c:sh.c};if(sh.g)na.g=sh.g;if(sh.i)na.i=sh.i;profile.custom=profile.custom.concat([na]);}
   if(x<0)profile.dq=(profile.dq||[]).filter(d=>d.id!==sh.id);syncActs(profile);store.saveProfile();
