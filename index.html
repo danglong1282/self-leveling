@@ -78,6 +78,29 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .name:hover{border-bottom-color:var(--muted)}
 .name{display:inline-flex;align-items:center;gap:8px}.name span{overflow:hidden;text-overflow:ellipsis}.name .nedit{width:15px;height:15px;flex:none;color:var(--muted)}
 .ring{cursor:pointer}
+.ring .prg{filter:drop-shadow(0 0 6px var(--aura,#7fe3ff))}
+.ring.framed::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--fc);box-shadow:0 0 14px var(--fc),inset 0 0 10px color-mix(in srgb,var(--fc) 50%,transparent);pointer-events:none}
+.ring.framed::after{content:"";position:absolute;left:50%;top:-11px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:var(--fc);box-shadow:0 0 10px var(--fc);pointer-events:none}
+.ring.lgd::before{border-color:transparent;background:conic-gradient(from 0deg,#ffdf8a,#ee72dd,#86b8ff,#8fe0d2,#ffdf8a) border-box;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cosg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
+#auras{grid-template-columns:repeat(4,1fr)}
+.cos{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--fg);min-width:0}
+.cos b{font-size:12.5px;font-weight:600}.cos small{font-family:var(--mono);font-size:11px;color:var(--xp);display:inline-flex;align-items:center;gap:3px;min-height:14px}.cos small .si{width:12px;height:12px}
+.cos.own small{color:var(--gold)}.cos.lock{opacity:.45}.cos.lock small{color:var(--muted)}
+.cos.on{border-color:var(--fc);box-shadow:0 0 12px -4px var(--fc),inset 0 0 0 1px var(--fc)}
+.fsw{width:34px;height:34px;border-radius:50%;border:2px solid var(--fc);box-shadow:0 0 10px var(--fc),inset 0 0 8px color-mix(in srgb,var(--fc) 45%,transparent)}
+.asw{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,var(--fc) 0,color-mix(in srgb,var(--fc) 35%,transparent) 45%,transparent 70%)}
+.trog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 4px 10px;border:1px solid var(--line);background:rgba(0,0,0,.22);min-width:0}
+.tro .cup{width:40px;height:40px;color:#2a3e4a}
+.tro b{font-size:12.5px;line-height:1.2}.tro small{font-size:10.5px;color:var(--muted);line-height:1.25;min-height:26px}
+.tro.ready .cup{color:color-mix(in srgb,var(--tc) 45%,#2a3e4a)}.tro.ready{border-color:color-mix(in srgb,var(--tc) 50%,var(--line))}
+.tro.has .cup{color:var(--tc);filter:drop-shadow(0 0 8px var(--tc))}.tro.has{border-color:color-mix(in srgb,var(--tc) 55%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--tc) 14%,transparent),rgba(0,0,0,.22) 70%)}
+.tro.has small{color:var(--fg)}
+.tro .btn{margin-top:4px;padding:5px 8px;font-size:12px}
+.trp{width:80%;height:4px;background:rgba(255,255,255,.08);margin-top:5px}.trp i{display:block;height:100%;background:var(--tc)}
+.trv,.trd{font-family:var(--mono);font-size:11px;color:var(--muted)}.trd{color:var(--tc);margin-top:3px}
 .ring .av{position:absolute;left:14px;top:14px;width:calc(100% - 28px);height:calc(100% - 28px);border-radius:50%;object-fit:cover;border:2px solid rgba(0,0,0,.6);box-shadow:0 0 18px rgba(127,227,255,.25)}
 .ring .lvb{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;color:#03141d;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:3px;padding:2px 8px;box-shadow:0 0 12px rgba(127,227,255,.5)}
 .pav{display:flex;align-items:center;gap:16px;margin:6px 0 4px}
@@ -586,7 +609,8 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
     <div class="win card"><h2>Chỉ số</h2><p class="hint" id="stathint"></p><div class="srows" id="srows"></div>
       <div><button class="btn ghost sm" type="button" id="respec">Phân lại điểm</button></div></div>
     <div class="win card"><h2>Nghề</h2><div id="job"></div></div>
-    <div class="win card"><h2>Cửa hàng <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv">0</b></span></h2><p class="hint">Mỗi 3 XP được 1 vàng, mỗi lần lên cấp thêm 50 vàng. Vật phẩm đã mua nằm trong kho, bấm Dùng khi cần.</p><div id="shop"></div></div>
+    <div class="win card"><h2>Cửa hàng <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv">0</b></span></h2><div id="shop"></div><div class="label">Khung ảnh</div><div class="cosg" id="frames"></div><div class="label">Hào quang</div><div class="cosg" id="auras"></div></div>
+    <div class="win card"><h2>Phòng trưng bày <span class="label num" id="trocount" style="float:right"></span></h2><div class="trog" id="trophies"></div></div>
     <div class="win card"><h2>Thành tựu</h2>
       <details class="sub"><summary><b>Nhiệm vụ ẩn</b><span class="label num" id="hqcount"></span></summary><p class="hint">Những nhiệm vụ bí mật. Làm được thì tự động nhận thưởng.</p><div id="hq"></div></details>
       <details class="sub"><summary><b>Danh hiệu</b><span class="label num" id="achcount"></span></summary><p class="hint">Chạm vào danh hiệu đã mở để đeo nó dưới tên nhân vật.</p><div class="achs" id="achs"></div></details>
@@ -952,7 +976,52 @@ function useItem(id){const v=inv();if(!v[id])return;const tk=todayKey();
   v[id]--;profile.inv=v;store.saveProfile();sfx.up();render();}
 function renderShop(){const g=gold(),v=inv();$("goldv").textContent=nf(g);
   $("shop").innerHTML=SHOP.map(it=>'<div class="shi"><span class="ico">'+svgI(it.i)+'</span><span class="bt"><b>'+it.n+'</b><small>'+it.d+'</small></span><span class="shb"><button type="button" class="btn sm" data-buy="'+it.id+'"'+(g<it.p?' disabled':'')+'>'+svgI("coin")+it.p+'</button>'+
-    (v[it.id]?'<button type="button" class="btn ghost sm" data-use="'+it.id+'">Dùng ('+v[it.id]+')</button>':'')+'</span></div>').join("");}
+    (v[it.id]?'<button type="button" class="btn ghost sm" data-use="'+it.id+'">Dùng ('+v[it.id]+')</button>':'')+'</span></div>').join("");
+  const L=levelOf(totalXP()).L,o=own(),e=eqOf();$("frames").innerHTML=FRAMES.map(it=>swatch(it,L,o,e,"fr")).join("");$("auras").innerHTML=AURAS.map(it=>swatch(it,L,o,e,"au")).join("");}
+
+// ---------- cosmetics: bought with gold, locked behind rank ----------
+const FRAMES=[{id:"f_br",n:"Đồng",L:5,p:300,c:"#d08a5a"},{id:"f_ag",n:"Bạc",L:10,p:800,c:"#c9d4dc"},{id:"f_au",n:"Vàng",L:20,p:2000,c:"#ffd77a"},
+  {id:"f_pt",n:"Bạch Kim",L:35,p:4000,c:"#8fe0d2"},{id:"f_dm",n:"Kim Cương",L:50,p:7000,c:"#86b8ff"},{id:"f_lg",n:"Huyền Thoại",L:75,p:12000,c:"#ee72dd"}];
+const AURAS=[{id:"a_fr",n:"Băng",L:5,p:500,c:"#bfefff"},{id:"a_em",n:"Lửa",L:15,p:1500,c:"#ff9a4d"},{id:"a_vd",n:"Hư không",L:30,p:3500,c:"#b98cff"},{id:"a_sn",n:"Mặt trời",L:60,p:9000,c:"#ffe27a"}];
+const own=()=>new Set(profile.own||[]),eqOf=()=>Object.assign({fr:"",au:""},profile.eq||{});
+function cosTap(id){const it=FRAMES.concat(AURAS).find(x=>x.id===id);if(!it)return;const slot=it.id[0]==="f"?"fr":"au",o=own(),e=eqOf(),L=levelOf(totalXP()).L;
+  if(o.has(id)){e[slot]=e[slot]===id?"":id;profile.eq=e;store.saveProfile();sfx.good(10);render();return;}
+  if(L<it.L){sfx.bad(5);toast("Cần cấp "+it.L,"neg");return;}
+  if(gold()<it.p){sfx.bad(5);toast("Cần "+nf(it.p)+" vàng","neg");return;}
+  profile.spent=(profile.spent|0)+it.p;o.add(id);profile.own=[...o];e[slot]=id;profile.eq=e;store.saveProfile();sfx.up();toast((slot==="fr"?"Khung ":"Hào quang ")+it.n,"pos");render();}
+function swatch(it,L,o,e,slot){const has=o.has(it.id),on=e[slot]===it.id,lock=!has&&L<it.L;
+  return '<button type="button" class="cos'+(on?" on":"")+(has?" own":"")+(lock?" lock":"")+'" data-cos="'+it.id+'" style="--fc:'+it.c+'" aria-label="'+it.n+'">'+
+    '<span class="'+(slot==="fr"?"fsw":"asw")+'"></span><b>'+it.n+'</b><small class="num">'+(has?(on?svgI("check"):""):lock?"Cấp "+it.L:svgI("coin")+nf(it.p))+'</small></button>';}
+function applyCos(){const e=eqOf(),fr=FRAMES.find(x=>x.id===e.fr),au=AURAS.find(x=>x.id===e.au);const r=$("ringb");
+  r.classList.toggle("framed",!!fr);r.style.setProperty("--fc",fr?fr.c:"transparent");r.classList.toggle("lgd",!!fr&&fr.id==="f_lg");
+  document.documentElement.style.setProperty("--aura",au?au.c:"#7fe3ff");AURA_C=au?au.c:"#7fe3ff";}
+let AURA_C="#7fe3ff";
+
+// ---------- trophy room: reach the condition, then pay gold to cast the trophy ----------
+function bestStreak(){const dh=profile.dh||{};const ks=Object.keys(dh).filter(k=>dh[k]).concat(profile.rests||[]).sort();let best=0,run=0,prev=null;
+  for(const k of [...new Set(ks)]){const d=new Date(k+"T00:00:00");run=prev&&Math.round((d-prev)/86400000)===1?run+1:1;prev=d;best=Math.max(best,run);}return best;}
+const TROPHIES=[
+  {id:"s7",n:"Bền bỉ",d:"Chuỗi 7 ngày",p:200,c:"#d08a5a",v:()=>bestStreak(),g:7},
+  {id:"s30",n:"Kỷ luật thép",d:"Chuỗi 30 ngày",p:1000,c:"#c9d4dc",v:()=>bestStreak(),g:30},
+  {id:"s60",n:"Bất khuất",d:"Chuỗi 60 ngày",p:2500,c:"#ffd77a",v:()=>bestStreak(),g:60},
+  {id:"the",n:"Thân thép",d:"Thể lực 15",p:600,c:"#ef8d5c",v:()=>sheetCalc().st.the.v,g:15},
+  {id:"tri",n:"Trí giả",d:"Trí tuệ 15",p:600,c:"#6fb0f0",v:()=>sheetCalc().st.tri.v,g:15},
+  {id:"ky",n:"Tâm vững",d:"Ý chí 15",p:600,c:"#c9a2ff",v:()=>sheetCalc().st.ky.v,g:15},
+  {id:"tc",n:"Bậc thầy",d:"Kiến thức 15",p:600,c:"#f28cb4",v:()=>sheetCalc().st.tc.v,g:15},
+  {id:"all",n:"Tứ trụ",d:"Cả 4 chỉ số 20",p:4000,c:"#8fe0d2",v:()=>Math.min(...Object.values(sheetCalc().st).map(x=>x.v)),g:20},
+  {id:"cap",n:"Thuần phục",d:"Thu phục 1 thói quen xấu",p:500,c:"#5fd0ad",v:()=>Object.keys(profile.cap||{}).length,g:1},
+  {id:"cap3",n:"Chủ nhân",d:"Thu phục 3 thói quen xấu",p:2000,c:"#86b8ff",v:()=>Object.keys(profile.cap||{}).length,g:3},
+  {id:"l10",n:"Thức tỉnh",d:"Cấp 10",p:500,c:"#c9d4dc",v:()=>levelOf(totalXP()).L,g:10},
+  {id:"l25",n:"Vượt ngưỡng",d:"Cấp 25",p:2000,c:"#ffd77a",v:()=>levelOf(totalXP()).L,g:25},
+  {id:"l50",n:"Truyền kỳ",d:"Cấp 50",p:6000,c:"#ee72dd",v:()=>levelOf(totalXP()).L,g:50}];
+function castTrophy(id){const t=TROPHIES.find(x=>x.id===id);if(!t)return;const tro=profile.tro||{};if(tro[id])return;
+  if(t.v()<t.g){sfx.bad(5);toast(t.d,"neg");return;}if(gold()<t.p){sfx.bad(5);toast("Cần "+nf(t.p)+" vàng","neg");return;}
+  profile.spent=(profile.spent|0)+t.p;tro[id]=todayKey();profile.tro=tro;store.saveProfile();sfx.up();toast("Đã đúc cúp "+t.n,"pos");render();}
+const CUP='<svg class="cup" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8h20v8a10 10 0 0 1-20 0z" fill="currentColor" fill-opacity=".9"/><path d="M14 11H8a5 5 0 0 0 6 7M34 11h6a5 5 0 0 1-6 7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M21 26h6v6h-6zM16 34h16v5H16z" fill="currentColor"/><path d="M18 11l2 6" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></svg>';
+function renderTrophies(){const tro=profile.tro||{},g=gold();const n=Object.keys(tro).length;$("trocount").textContent=n+"/"+TROPHIES.length;
+  $("trophies").innerHTML=TROPHIES.map(t=>{const has=!!tro[t.id],v=has?t.g:t.v(),ok=v>=t.g;
+    return '<div class="tro'+(has?" has":ok?" ready":"")+'" style="--tc:'+t.c+'">'+CUP+'<b>'+esc(t.n)+'</b><small>'+esc(t.d)+'</small>'+
+      (has?'<span class="trd num">'+tro[t.id].slice(5).split("-").reverse().join("/")+'</span>':ok?'<button type="button" class="btn sm" data-cast="'+t.id+'"'+(g<t.p?" disabled":"")+'>'+svgI("coin")+nf(t.p)+'</button>':'<span class="trp"><i style="width:'+Math.min(100,100*v/t.g)+'%"></i></span><span class="trv num">'+Math.min(v,t.g)+'/'+t.g+'</span>')+'</div>';}).join("");}
 
 // ---------- capture habits: a trap avoided 30 days in a row becomes an ally ----------
 const CAP_DAYS=30,CAP_BONUS=2;
@@ -1106,7 +1175,7 @@ const nf=n=>n.toLocaleString("vi-VN");
 
 // ---------- storage ----------
 const PROF_KEYS=["name","on","custom","v","alloc","dq","title","rem","avatar","main","daily","pen","dh","inv","spent","boost","rests","cls","job","cap"];
-const GAME_KEYS=["main","daily","pen","dh","inv","spent","boost","rests","cls","job","cap"];
+const GAME_KEYS=["main","daily","pen","dh","inv","spent","boost","rests","cls","job","cap","own","eq","tro"];
 function profDoc(){return {name:profile.name,on:profile.on||[],custom:profile.custom||[],v:profile.v||5,alloc:profile.alloc||{},dq:profile.dq||[],title:profile.title||"",rem:profile.rem||"",avatar:profile.avatar||"",...Object.fromEntries(GAME_KEYS.map(k=>[k,profile[k]==null?null:profile[k]]))};}
 function profFrom(d){d=d||{};const p={name:String(d.name||"Người chơi").slice(0,40),acts:Array.isArray(d.acts)?d.acts.map(a=>({...a})):[],v:d.v||0,
   on:Array.isArray(d.on)?d.on.filter(x=>typeof x==="string"):undefined,custom:Array.isArray(d.custom)?d.custom.filter(a=>a&&a.n&&typeof a.x==="number").map(a=>({...a})):[],
@@ -1221,7 +1290,7 @@ for(let i=0;i<46;i++)parts.push({x:Math.random()*W,y:Math.random()*H,r:Math.rand
 function burst(ev,btn,color,n){if(reduce)return;const p=pointOf(ev,btn);for(let i=0;i<n;i++){const ang=Math.random()*Math.PI*2,sp=Math.random()*4+1.5;sparks.push({x:p.x,y:p.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-1.5,life:1,c:color,r:Math.random()*2+1});}}
 function frame(){cx.clearRect(0,0,W,H);
   for(const p of parts){p.y-=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.25;if(p.y<-5){p.y=H+5;p.x=Math.random()*W;}
-    cx.globalAlpha=p.a*(.6+.4*Math.sin(p.d*3));cx.fillStyle="#7fe3ff";cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();}
+    cx.globalAlpha=p.a*(.6+.4*Math.sin(p.d*3));cx.fillStyle=AURA_C;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();}
   sparks=sparks.filter(s=>s.life>0);for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.12;s.vx*=.98;s.life-=.022;cx.globalAlpha=Math.max(0,s.life);cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill();}
   cx.globalAlpha=1;requestAnimationFrame(frame);}
 if(!reduce)requestAnimationFrame(frame);
@@ -1235,7 +1304,7 @@ function render(){
   document.documentElement.style.setProperty("--rk",rk.c);
   $("lvl").textContent=lv.L;$("name").innerHTML='<span>'+esc(profile.name)+'</span>'+svgI("edit","nedit");
   const hasAv=!!profile.avatar;$("av").hidden=!hasAv;$("lvb").hidden=!hasAv;$("ringin").hidden=hasAv;if(hasAv){if($("av").getAttribute("src")!==profile.avatar)$("av").src=profile.avatar;$("lvb").textContent="Cấp "+lv.L;}
-  $("rank").innerHTML=emblem(rk.c,true)+'<span>Bậc '+esc(rk.n)+'</span>';
+  $("rank").innerHTML=emblem(rk.c,true)+'<span>Bậc '+esc(rk.n)+'</span>';applyCos();
   const sc=sheetCalc();
   const tt=ACH.find(x=>x.id===profile.title);$("ptitle").hidden=!tt;if(tt)$("ptitle").innerHTML=svgI(tt.i)+esc(tt.n);
   $("nextr").innerHTML=(profile.cls?'<span class="clsb" style="--cc:'+CATS[profile.cls].c+'">'+svgI(CLS[profile.cls].i)+CLS[profile.cls].n+'</span> ':'')+'<span class="pwmini num">Lực chiến '+nf(sc.power)+'</span> · <span class="goldm num">'+svgI("coin")+nf(gold())+'</span>';
@@ -1275,7 +1344,7 @@ function render(){
 
   checkAch();
   if(view==="prog"){renderProg(dm);renderWeekly();renderHeat(dm);renderClean();}
-  if(view==="stats"){renderAch();renderShop();renderJob(sc);renderHidden();}
+  if(view==="stats"){renderAch();renderShop();renderTrophies();renderJob(sc);renderHidden();}
   if(view==="acts")renderSettings();
   if(view==="acts")renderBoard();
 }
@@ -1380,6 +1449,8 @@ document.addEventListener("click",e=>{
   const qv=e.target.closest("[data-qlv]");if(qv){setLevel(qv.dataset.qlv,+qv.dataset.i,e,qv);return;}
   const ql=e.target.closest("[data-qlog]");if(ql){const act=findAct(ql.dataset.qlog);if(act)logAct(act,e,ql);return;}
   const by=e.target.closest("[data-buy]");if(by){buyItem(by.dataset.buy);return;}
+  const cs=e.target.closest("[data-cos]");if(cs){cosTap(cs.dataset.cos);return;}
+  const ct=e.target.closest("[data-cast]");if(ct){castTrophy(ct.dataset.cast);return;}
   const us=e.target.closest("[data-use]");if(us){useItem(us.dataset.use);return;}
   if(e.target.closest("#jobstart")){profile.job={s:todayKey()};store.saveProfile();toast("Đã nhận thử thách chuyển chức","pos");sfx.good(20);render();return;}
   const cl=e.target.closest("[data-cls]");if(cl){if(cl.dataset.armed){profile.cls=cl.dataset.cls;store.saveProfile();sfx.up();setTimeout(()=>toast("Chuyển chức thành công: "+CLS[profile.cls].n,"pos"),300);render();}else{document.querySelectorAll("[data-cls]").forEach(b=>delete b.dataset.armed);cl.dataset.armed="1";cl.querySelector("small").textContent="Bấm lần nữa để xác nhận";}return;}
