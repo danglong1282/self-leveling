@@ -632,6 +632,27 @@ h2.colh{margin:0}
 .tabs button[aria-selected="true"]>span:not(.tbadge){display:inline;font-weight:600}
 body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 .toasts{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+
+/* character tab */
+.mehead{display:flex;align-items:center;gap:16px}
+.mering{position:relative;width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--bg2);border:2px solid var(--fc);box-shadow:0 0 16px var(--fc),inset 0 0 12px color-mix(in srgb,var(--fc) 40%,transparent)}
+.mering img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.mering span{font-family:var(--display);font-size:38px;font-weight:700;color:var(--gold)}
+.mering.lgd{border-color:#ee72dd;animation:hue 6s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+.mename{display:flex;flex-direction:column;gap:6px;min-width:0;align-items:flex-start}
+.mename b{font-family:var(--display);font-size:22px;line-height:1.1;overflow-wrap:anywhere}
+.mename>span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.mename>span svg{width:18px;height:18px}
+.meinfo{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
+.meinfo>div{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+.meinfo b{font-family:var(--mono);font-size:15px;color:var(--fg)}
+.acsec{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.acsec:first-of-type{border-top:0;padding-top:0}
+.acsh{font-family:var(--display);font-size:14px;color:var(--gold);letter-spacing:.04em}
+.accst{margin:0;font-size:13px;color:var(--fg)}
+#v-me #sync{display:block!important}
+#bkinfo:has(.impq){display:block!important}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -672,9 +693,10 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
   <div class="tabs" role="tablist">
     <span class="pill" id="pill"></span>
     <button role="tab" id="tab-today" aria-selected="true" data-v="today"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Hôm nay</span></button>
-    <button role="tab" id="tab-stats" aria-selected="false" data-v="stats"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 6.5-3.5 10.5h-11L3 9.5z"/><path d="M12 8.5l4 3-1.5 4.5h-5L8 11.5z"/></svg><span>Nhân vật</span><span class="tbadge num" id="tbadge" hidden></span></button>
+    <button role="tab" id="tab-stats" aria-selected="false" data-v="stats"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 6.5-3.5 10.5h-11L3 9.5z"/><path d="M12 8.5l4 3-1.5 4.5h-5L8 11.5z"/></svg><span>Chỉ số</span><span class="tbadge num" id="tbadge" hidden></span></button>
     <button role="tab" id="tab-prog" aria-selected="false" data-v="prog"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Tiến trình</span></button>
     <button role="tab" id="tab-acts" aria-selected="false" data-v="acts"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Bảng NV</span></button>
+    <button role="tab" id="tab-me" aria-selected="false" data-v="me"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Nhân vật</span></button>
   </div>
 
   <section id="v-today">
@@ -710,7 +732,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
     <div class="win card"><h2>Chỉ số</h2><p class="hint" id="stathint"></p><div class="srows" id="srows"></div>
       <div><button class="btn ghost sm" type="button" id="respec">Phân lại điểm</button></div></div>
     <div class="win card"><h2>Nghề</h2><div id="job"></div></div>
-    <div class="win card"><h2>Cửa hàng <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv">0</b></span></h2><div id="shop"></div><div class="label">Khung ảnh</div><div class="cosg" id="frames"></div><div class="label">Hào quang</div><div class="cosg" id="auras"></div></div>
+    <div class="win card"><h2>Cửa hàng <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv">0</b></span></h2><div id="shop"></div></div>
     <div class="win card"><h2>Phòng trưng bày <span class="label num" id="trocount" style="float:right"></span></h2><div class="trog" id="trophies"></div></div>
     <div class="win card"><h2>Thành tựu</h2>
       <details class="sub"><summary><b>Nhiệm vụ ẩn</b><span class="label num" id="hqcount"></span></summary><p class="hint">Những nhiệm vụ bí mật. Làm được thì tự động nhận thưởng.</p><div id="hq"></div></details>
@@ -742,26 +764,28 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
       <div class="blist" id="clist"></div>
       <button class="btn ghost" type="button" id="cnew" style="margin-top:10px"></button>
     </div>
-    <div class="win card">
-      <h2>Sao lưu dữ liệu</h2>
-      <p class="hint">Dữ liệu nằm trong trình duyệt của máy này. Thỉnh thoảng xuất một file sao lưu và cất vào Drive, Zalo hoặc email cho chắc. Đổi máy thì nhập lại file đó.</p>
-      <div class="brow"><button class="btn" type="button" id="exportb"></button><label class="btn ghost" for="importf" id="importl"></label><input type="file" id="importf" accept=".json,application/json" hidden></div>
-      <p class="hint" id="bkinfo"></p>
+  </section>
+  <section id="v-me" hidden>
+    <div class="win card mecard">
+      <div class="mehead"><div class="mering" id="meav"></div><div class="mename"><b id="mename"></b><span id="metitle"></span><button class="btn ghost sm" type="button" id="meedit">Đổi ảnh và tên</button></div></div>
+      <div class="meinfo" id="meinfo"></div>
     </div>
-    <div class="win card">
-      <h2>Nhắc nhở hằng ngày</h2>
-      <p class="hint">Cách chắc ăn nhất là thêm lời nhắc vào ứng dụng Lịch của điện thoại: tắt app vẫn kêu đúng giờ. Thông báo trong app chỉ hiện khi app đang mở.</p>
+    <div class="win card"><h2>Trang phục <span class="goldtag" style="float:right"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><b class="num" id="goldv2">0</b></span></h2>
+      <div class="label">Khung ảnh</div><div class="cosg" id="frames"></div><div class="label">Hào quang</div><div class="cosg" id="auras"></div>
+    </div>
+    <div class="win card"><h2>Tài khoản</h2>
+      <div class="acsec"><b class="acsh">Lưu trữ</b><p class="accst" id="sync">Đang tải dữ liệu…</p></div>
+      <div class="acsec"><b class="acsh">Sao lưu</b><p class="hint">Dữ liệu nằm trong trình duyệt của máy này. Thỉnh thoảng xuất một file sao lưu và cất vào Drive, Zalo hoặc email cho chắc. Đổi máy thì nhập lại file đó.</p>
+      <div class="brow"><button class="btn" type="button" id="exportb"></button><label class="btn ghost" for="importf" id="importl"></label><input type="file" id="importf" accept=".json,application/json" hidden></div>
+      <p class="hint" id="bkinfo"></p></div>
+      <div class="acsec"><b class="acsh">Nhắc nhở hằng ngày</b><p class="hint">Cách chắc ăn nhất là thêm lời nhắc vào ứng dụng Lịch của điện thoại: tắt app vẫn kêu đúng giờ. Thông báo trong app chỉ hiện khi app đang mở.</p>
       <div class="brow"><label class="label" for="remt">Giờ nhắc</label><input type="time" id="remt" value="21:00" style="width:auto"></div>
       <div class="brow"><button class="btn" type="button" id="icsb"></button><button class="btn ghost" type="button" id="notifb"></button></div>
-      <p class="hint" id="reminfo"></p>
-    </div>
-    <div class="win card">
-      <h2>Bắt đầu lại</h2>
-      <p class="hint">Xoá toàn bộ nhật ký và về Cấp 1. Danh sách nhiệm vụ và cạm bẫy được giữ nguyên.</p>
-      <div><button class="btn danger" id="reset">Xoá nhật ký</button></div>
+      <p class="hint" id="reminfo"></p></div>
+      <div class="acsec"><b class="acsh">Bắt đầu lại</b><p class="hint">Xoá toàn bộ nhật ký và về Cấp 1. Danh sách nhiệm vụ và cạm bẫy được giữ nguyên.</p>
+      <div><button class="btn danger" id="reset">Xoá nhật ký</button></div></div>
     </div>
   </section>
-  <p class="note" id="sync">Đang tải dữ liệu…</p>
 </div>
 <div class="toasts" id="toasts"></div>
 <div class="ov" id="ov" hidden></div>
@@ -1078,7 +1102,18 @@ function useItem(id){const v=inv();if(!v[id])return;const tk=todayKey();
 function renderShop(){const g=gold(),v=inv();$("goldv").textContent=nf(g);
   $("shop").innerHTML=SHOP.map(it=>'<div class="shi"><span class="ico">'+svgI(it.i)+'</span><span class="bt"><b>'+it.n+'</b><small>'+it.d+'</small></span><span class="shb"><button type="button" class="btn sm" data-buy="'+it.id+'"'+(g<it.p?' disabled':'')+'>'+svgI("coin")+it.p+'</button>'+
     (v[it.id]?'<button type="button" class="btn ghost sm" data-use="'+it.id+'">Dùng ('+v[it.id]+')</button>':'')+'</span></div>').join("");
-  const L=levelOf(totalXP()).L,o=own(),e=eqOf();$("frames").innerHTML=FRAMES.map(it=>swatch(it,L,o,e,"fr")).join("");$("auras").innerHTML=AURAS.map(it=>swatch(it,L,o,e,"au")).join("");}
+}
+function renderCos(){const L=levelOf(totalXP()).L,o=own(),e=eqOf();$("goldv2").textContent=nf(gold());$("frames").innerHTML=FRAMES.map(it=>swatch(it,L,o,e,"fr")).join("");$("auras").innerHTML=AURAS.map(it=>swatch(it,L,o,e,"au")).join("");}
+function renderMe(sc){const tot=totalXP(),lv=levelOf(tot),rk=rankOf(lv.L),f=firstDay(),dh=profile.dh||{};
+  const days=new Set(allEntries().filter(e=>!isBonus(e)).map(e=>dayKey(new Date(e.t)))).size;
+  const e=eqOf(),fr=FRAMES.find(x=>x.id===e.fr&&lv.L>=x.L);
+  $("meav").innerHTML=(profile.avatar?'<img src="'+profile.avatar+'" alt="">':'<span class="num">'+esc((profile.name||"?").trim().charAt(0).toUpperCase())+'</span>');
+  $("meav").style.setProperty("--fc",fr?fr.c:"var(--line2)");$("meav").classList.toggle("lgd",!!fr&&fr.id==="f_lg");
+  $("mename").textContent=profile.name;const tt=ACH.find(x=>x.id===profile.title);
+  $("metitle").innerHTML=emblem(rk.c,true)+'<span>'+esc(rk.n)+(tt?' · '+esc(tt.n):'')+'</span>';
+  const cell=(k,v)=>'<div><span class="label">'+k+'</span><b class="num">'+v+'</b></div>';
+  $("meinfo").innerHTML=cell("Cấp",lv.L)+cell("Lực chiến",nf(sc.power))+cell("Tổng XP",nf(tot))+cell("Vàng",nf(gold()))+
+    cell("Nghề",profile.cls?CLS[profile.cls].n:"Chưa có")+cell("Chuỗi tốt nhất",bestStreak()+" ngày")+cell("Ngày hoạt động",days)+cell("Bắt đầu",f?new Date(f).toLocaleDateString("vi-VN"):"Hôm nay");}
 
 // ---------- collapsible cards on the Today tab (remembered per device) ----------
 function colState(){try{return JSON.parse(localStorage.getItem("sl-col")||"{}");}catch(e){return {};}}
@@ -1456,7 +1491,8 @@ function render(){
   checkAch();
   if(view==="prog"){renderProg(dm);renderWeekly();renderHeat(dm);renderClean();}
   if(view==="stats"){renderAch();renderShop();renderTrophies();renderJob(sc);renderHidden();}
-  if(view==="acts")renderSettings();
+  if(view==="me"){renderCos();renderMe(sc);}
+  if(view==="me")renderSettings();
   if(view==="acts")renderBoard();
 }
 function setStat(id,v){const el=$(id);el.textContent=fmt(v);el.className="num "+(v>0?"pos":v<0?"neg":"");}
@@ -1549,7 +1585,7 @@ function renderSys(){const o=sysOrder();const el=$("sysq");if(!o){el.innerHTML="
     (o.claimed?'<span class="dqr got">'+svgI("check")+'Đã nhận</span>':ok?'<button type="button" class="dqr claim" id="sqclaim">Nhận +'+o.reward+'</button>':'<span class="dqr num">+'+o.reward+' XP</span>')+'</div>';}
 
 // ---------- events ----------
-const TABS=["today","stats","prog","acts"];
+const TABS=["today","stats","prog","acts","me"];
 function setView(v){view=v;const i=TABS.indexOf(v);$("pill").style.transform="translateX("+(i*100)+"%)";
   document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
   TABS.forEach(t=>$("v-"+t).hidden=t!==v);try{localStorage.setItem("stc-tab",v);}catch(e){}render();}
@@ -1598,7 +1634,7 @@ function paintProfile(){$("pavc").innerHTML=pAv?'<img src="'+pAv+'" alt="">':'<s
   $("pfilel").innerHTML=svgI("up")+(pAv?"Đổi ảnh":"Chọn ảnh");$("pavdel").hidden=!pAv;}
 function openProfile(){pAv=profile.avatar||"";$("pname").value=profile.name;paintProfile();$("psheet").hidden=false;}
 function closeProfile(){$("psheet").hidden=true;pAv=null;}
-$("name").onclick=openProfile;
+$("name").onclick=openProfile;$("meedit").onclick=openProfile;$("meav").onclick=openProfile;
 $("ringb").addEventListener("click",openProfile);
 $("ringb").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openProfile();}});
 $("msheet").addEventListener("click",e=>{if(e.target.id==="msheet"||e.target.id==="mcancel"){$("msheet").hidden=true;return;}
