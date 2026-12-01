@@ -524,7 +524,7 @@ svg.si{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-
       <div class="slots" id="slots"></div>
       <div id="board"></div>
     </div>
-    <div class="win card">
+    <div class="win card" hidden>
       <h2>Nhiệm vụ tự đặt</h2>
       <p class="hint">Ngươi đặt tên và chọn độ khó, hệ thống tự quy ra XP. Nhiệm vụ tự đặt mang nhãn riêng.</p>
       <div class="blist" id="clist"></div>
@@ -739,10 +739,10 @@ function applyTrim(p){if(p.v>=5)return false;const used=new Set();
   for(const k in months)for(const e of months[k]){const m=/^s(\d+)$/.exec(e.a||"");used.add(m?OLD_MAP[+m[1]]:e.a);}
   (p.dq||[]).forEach(d=>used.add(d.id));
   const keep=SYS.filter(a=>used.has(a.id)&&(p.on||[]).includes(a.id)).map(a=>a.id);
-  let good=keep.filter(id=>SYS_BY[id].x>0).length+(p.custom||[]).filter(a=>a.x>0).length;
+  let good=keep.filter(id=>SYS_BY[id].x>0).length;
   const out=new Set(keep);for(const id of STARTER){const a=SYS_BY[id];if(a.x<0)out.add(id);else if(good<6&&!out.has(id)){out.add(id);good++;}}
   p.on=SYS.map(a=>a.id).filter(id=>out.has(id));p.v=5;syncActs(p);return true;}
-function syncActs(p){p.acts=(p.on||[]).filter(id=>SYS_BY[id]).map(id=>({...SYS_BY[id]})).concat((p.custom||[]).map(a=>({...a,cu:1})));return p;}
+function syncActs(p){p.acts=(p.on||[]).filter(id=>SYS_BY[id]).map(id=>({...SYS_BY[id]}));return p;} // self-set quests were removed: only system quests are shown
 function migrate(p){if(p.v>=4&&Array.isArray(p.on)){syncActs(p);return false;}
   const old=Array.isArray(p.acts)?p.acts:[];
   p.on=SYS.map(a=>a.id);
@@ -1021,7 +1021,7 @@ function catOpts(sel){return Object.keys(CATS).map(k=>'<option value="'+k+'"'+(k
 function renderBoard(){
   document.querySelectorAll("#bside button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.b===bside)));
   const on=new Set(profile.on||[]),good=bside==="good",L=levelOf(totalXP()).L,sl=slotsAt(L),us=usedSlots(),full=us>=sl;
-  $("slots").hidden=!good;$("slots").innerHTML='<div class="slh"><b>Ô nhiệm vụ</b><span class="num'+(full?" full":"")+'">'+us+' / '+sl+'</span></div><div class="slp">'+Array.from({length:Math.max(sl,us)},(_,i)=>'<i class="'+(i<us?"on":"")+(i>=sl?" over":"")+'"></i>').join("")+'</div><small>Cấp '+nextSlotLv(L)+' mở thêm 1 ô. Nhiệm vụ tự đặt cũng chiếm ô.</small>';
+  $("slots").hidden=!good;$("slots").innerHTML='<div class="slh"><b>Ô nhiệm vụ</b><span class="num'+(full?" full":"")+'">'+us+' / '+sl+'</span></div><div class="slp">'+Array.from({length:Math.max(sl,us)},(_,i)=>'<i class="'+(i<us?"on":"")+(i>=sl?" over":"")+'"></i>').join("")+'</div><small>Cấp '+nextSlotLv(L)+' mở thêm 1 ô.</small>';
   $("bhint").innerHTML=good?"Hệ thống định sẵn phần thưởng. Ngươi chỉ chọn nhận nhiệm vụ nào để theo đuổi.":"Chỉ những cạm bẫy ngươi khai báo mới hiện ra để ghi lại. Khai báo thật lòng thì mới mạnh lên được.";
   $("board").innerHTML=Object.keys(CATS).map(k=>{const items=SYS.filter(a=>a.c===k&&(good?a.x>0:a.x<0));if(!items.length)return "";
     return '<div class="bgrp" style="--cc:'+CATS[k].c+'"><div class="bgh">'+svgI(CAT_IC[k])+CATS[k].n+' <span class="num">'+items.filter(a=>on.has(a.id)).length+'/'+items.length+'</span></div>'+
