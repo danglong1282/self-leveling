@@ -347,6 +347,14 @@ details.sub[open] summary{margin-bottom:8px}
 .qbar{position:relative;overflow:visible}.qbar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.35);border-radius:1px}
 .dq.over{border-color:color-mix(in srgb,var(--cc) 60%,var(--line));box-shadow:0 0 16px -8px var(--cc)}
 .dqc em{font-style:normal;font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.08em;padding:0 4px;border-radius:2px;vertical-align:1px}
+.lvls{display:flex;gap:6px;margin-top:6px}
+.lv{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border:1px solid var(--line2);border-radius:4px;background:rgba(255,255,255,.03);color:var(--fg);font-family:var(--display);font-weight:700;font-size:13px;line-height:1.1;white-space:nowrap}
+.lv small{font-size:10.5px;color:var(--gold);font-weight:700}
+.lv.x1{border-color:rgba(143,224,210,.4)}.lv.x2{border-color:rgba(238,114,221,.45)}
+.lv.on{background:var(--cc);border-color:var(--cc);color:#0b0f10}.lv.x1.on{background:#8fe0d2;border-color:#8fe0d2}.lv.x2.on{background:linear-gradient(90deg,#ffdf8a,#ee72dd);border-color:transparent}
+.lv:disabled{cursor:default}
+.dq.main.amt{align-items:flex-start}.dq.main.amt .dqr{margin-top:2px}
+.dq.main.one.claimed .ico{background:var(--cc);color:#0b0f10}
 .tag1{color:#1a1405;background:#8fe0d2}.tag2{color:#1a1405;background:linear-gradient(90deg,#ffdf8a,#ee72dd)}
 .qnote{font-size:11.5px;color:var(--muted);margin:2px 0 0}
 .redeem{border:1px solid rgba(239,93,80,.55);background:rgba(239,93,80,.07);border-radius:3px;padding:8px;margin-bottom:10px}
@@ -792,6 +800,11 @@ function chunksAt(t,L){return Math.round(t.lo+(t.hi-t.lo)*Math.min(1,(Math.max(1
 const MAIN_SLOTS=[{k:"the",n:"Thể lực",def:"q_trn"},{k:"tri",n:"Trí tuệ",def:"q_red"},{k:"ky",n:"Ý chí",def:null}];
 const mainOf=()=>Object.assign({the:"q_trn",tri:"q_red",ky:null},profile.main||{});
 const mainT=a=>a.x<=3&&a.g?a.g:1;
+const AMT={q_trn:["Vận động",30,45,60,"phút"],q_red:["Đọc sách",5,8,10,"trang"],q_lrn:["Học tập trung",25,40,50,"phút"],q_new:["Học từ vựng",5,8,10,"từ"],
+  q_med:["Thiền",5,8,10,"phút"],q_smt:["Làm việc đang trì hoãn",1,2,3,"việc"],q_tsk:["Hoàn thành đầu việc",1,2,3,"việc"],q_skl:["Học kỹ năng nghề",30,45,60,"phút"],
+  q_doc:["Đọc tài liệu chuyên ngành",15,25,30,"phút"],q_prj:["Làm dự án cá nhân",30,45,60,"phút"],q_jrn:["Viết nhật ký",1,2,3,"trang"]};
+// kind: "cnt" = tap per unit (bar), "amt" = pick how much you did, "one" = yes/no, no over-quota
+const qKind=q=>q.t>1?"cnt":AMT[q.id]?"amt":"one";
 function genMain(){const m=mainOf();return MAIN_SLOTS.map(sl=>m[sl.k]&&SYS_BY[m[sl.k]]?m[sl.k]:null).filter(Boolean).map(id=>{const a=SYS_BY[id],t=mainT(a);return {id,t,r:Math.max(15,Math.min(60,Math.round(a.x*t*.8)+10))};});}
 function genSide(k){const mids=new Set(Object.values(mainOf()));const good=profile.acts.filter(a=>a.x>0&&!mids.has(a.id));if(!good.length)return [];
   const L=levelOf(totalXP()).L,n=Math.min(good.length,L>=10?3:2),t0=day0(new Date()).getTime(),xp={};SKEYS.forEach(c=>xp[c]=0);
@@ -809,9 +822,20 @@ function openMain(){msel=mainOf();paintMain();$("msheet").hidden=false;}
 function paintMain(){$("mbody").innerHTML=MAIN_SLOTS.map(sl=>'<div class="label">'+sl.n+'</div><div class="mpick">'+SYS.filter(a=>a.c===sl.k&&a.x>0).map(a=>'<button type="button" class="mopt'+(msel[sl.k]===a.id?" on":"")+'" data-mslot="'+sl.k+'" data-mid="'+a.id+'" style="--cc:'+CATS[sl.k].c+'"><span class="ico">'+svgI(actIcon(a))+'</span><span>'+esc(a.n)+'</span></button>').join("")+'</div>').join("");}
 const isRest=k=>(profile.rests||[]).includes(k);
 function quotaState(q,cnt,k){const a=findAct(q.id)||{id:q.id,n:"Nhiệm vụ",x:1,c:"ky"};const done=cnt[q.id]||0;
-  const t1=Math.ceil(q.t*1.5),t2=q.t*2,half=Math.ceil(q.r/2);
-  const tiers=[{key:"dq:",need:q.t,x:q.r},{key:"dq1:",need:t1,x:half},{key:"dq2:",need:t2,x:half}].map(ti=>({...ti,got:hasEntry(ti.key+q.id,k),ok:done>=ti.need}));
-  return {a,target:q.t,t1,t2,reward:q.r,done,claimed:tiers[0].got,tiers,pending:tiers.filter(ti=>ti.ok&&!ti.got)};}
+  const kind=qKind(q),t1=Math.ceil(q.t*1.5),t2=q.t*2,half=Math.ceil(q.r/2);
+  let tiers=[{key:"dq:",need:q.t,x:q.r},{key:"dq1:",need:t1,x:half},{key:"dq2:",need:t2,x:half}].map(ti=>({...ti,got:hasEntry(ti.key+q.id,k),ok:done>=ti.need}));
+  if(kind==="one")tiers=tiers.slice(0,1);
+  if(kind==="amt"){tiers[1].ok=false;tiers[2].ok=false;}
+  const lvl=kind==="amt"?(tiers[2].got?2:tiers[1].got?1:done>=q.t?0:-1):kind==="one"?(done>=q.t?0:-1):(done>=t2?2:done>=t1?1:done>=q.t?0:-1);
+  const maxed=kind==="one"?done>=q.t:lvl>=2;
+  return {a,kind,lvl,maxed,target:q.t,t1,t2,reward:q.r,done,claimed:tiers[0].got,tiers,pending:tiers.filter(ti=>ti.ok&&!ti.got)};}
+// "amt" quests: tap the amount you actually did
+function setLevel(id,i,ev,btn){const q=dailyQuests().find(x=>x.a.id===id);if(!q||q.kind!=="amt"||i<=q.lvl)return;
+  const am=AMT[id];
+  if(q.lvl<0){logAct(q.a,ev,btn);if(i===0)return;}
+  const lab=["","Vượt chỉ tiêu: ","Đột phá: "];
+  for(let t=1;t<=i;t++){const ti=q.tiers[t];if(!hasEntry(ti.key+id,todayKey()))addSys(ti.key+id,lab[t]+am[0]+" "+am[t+1]+" "+am[4],ti.x,q.a.c);}
+  burst(ev,btn,"#f0c053",i===2?26:16);sfx.up&&sfx.up();render();toast(i===2?"ĐỘT PHÁ! "+am[0]+" "+am[3]+" "+am[4]:"Vượt chỉ tiêu! "+am[0]+" "+am[2]+" "+am[4],"pos");}
 function dailyQuests(){const d=profile.daily;if(!d||d.d!==todayKey()||!d.q)return [];const cnt=dayCounts(d.d);return d.q.map(q=>quotaState(q,cnt,d.d));}
 function dayComplete(k,qs){if(isRest(k))return true;if(!qs||!qs.length)return false;const cnt=dayCounts(k);return qs.every(q=>(cnt[q.id]||0)>=q.t);}
 function claimQuest(id,ev,btn){const q=dailyQuests().find(x=>x.a.id===id);if(!q||!q.pending.length)return;
@@ -843,12 +867,12 @@ function gameTick(){if(ticking||!monthsReady||store.kind==="pending")return;tick
   if(!prev||prev.d!==tk||prev.v!==3){
     if(prev&&prev.d<tk&&prev.v>=2&&prev.q&&prev.q.length){const ok=dayComplete(prev.d,prev.q);if(ok&&!profile.dh[prev.d])profile.dh[prev.d]=1;
       const yd=new Date();yd.setDate(yd.getDate()-1);
-      if(!ok&&prev.d===dayKey(yd)){const cnt=dayCounts(prev.d);const miss=prev.q.filter(q=>(cnt[q.id]||0)<q.t).map(q=>({id:q.id,t:Math.ceil(q.t*1.5)}));
+      if(!ok&&prev.d===dayKey(yd)){const cnt=dayCounts(prev.d);const miss=prev.q.filter(q=>(cnt[q.id]||0)<q.t).map(q=>({id:q.id,t:q.t>1?Math.ceil(q.t*1.5):1}));
         if(miss.length){profile.pen={d:tk,q:miss};setTimeout(()=>{sfx.bad(20);toast("Hôm qua chưa xong nhiệm vụ chính. Nhiệm vụ chuộc lỗi đã được giao","neg");},600);}}}
     profile.daily={d:tk,v:3,q:genMain(),side:genSide(tk)};dirty=true;}
   else{const want=genMain().map(q=>q.id).join(),have=(prev.q||[]).map(q=>q.id).join();if(want!==have){prev.q=genMain();const mids=new Set(prev.q.map(q=>q.id));if((prev.side||[]).some(q=>mids.has(q.id)))prev.side=genSide(tk);dirty=true;}}
   const qs=dailyQuests();if(qs.length&&!profile.dh[tk]&&dayComplete(tk,profile.daily.q)){profile.dh[tk]=1;dirty=true;}
-  if(qs.length&&profile.dh[tk]!==2&&qs.every(q=>q.done>=q.t2)){profile.dh[tk]=2;dirty=true;}
+  if(qs.length&&profile.dh[tk]!==2&&qs.every(q=>q.maxed)){profile.dh[tk]=2;dirty=true;}
   const ks=Object.keys(profile.dh).sort();if(ks.length>90){ks.slice(0,ks.length-90).forEach(k=>delete profile.dh[k]);}
   if(captureTick())dirty=true;
   if(jobTick())dirty=true;
@@ -875,11 +899,17 @@ function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayK
   $("qsub").innerHTML=(rest?'<span class="boostb">'+svgI("moon")+'Nghỉ</span>':'')+(boostLeft()?'<span class="boostb">'+svgI("star")+'x2 · '+boostLeft()+'p</span>':'');
   const m=mainOf(),slotName=id=>{const sl=MAIN_SLOTS.find(x=>m[x.k]===id);return sl?sl.n:"";};
   let h='<div class="qsec"><b>Nhiệm vụ chính</b><span>Cố định mỗi ngày · bỏ lỡ phải chuộc lỗi</span></div>';
-  h+=qs.map(q=>{const pct=Math.min(100,100*q.done/q.t2);const lvl=q.done>=q.t2?2:q.done>=q.t1?1:q.done>=q.target?0:-1;const pend=q.pending.reduce((s,t)=>s+t.x,0);
+  h+=qs.map(q=>{const pct=Math.min(100,100*q.done/q.t2);const lvl=q.lvl;const tag='<em class="mtag">'+slotName(q.a.id)+'</em>';
+    const right=q.claimed?'<span class="dqr got">'+svgI("check")+'</span>':'<span class="dqr num">+'+q.reward+'</span>';
+    if(q.kind==="amt"){const am=AMT[q.a.id];
+      return '<div class="dq main amt'+(q.maxed?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><div class="dqmain"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+tag+esc(am[0])+'</span>'+
+        '<span class="lvls">'+[0,1,2].map(i=>'<button type="button" class="lv'+(i?" x"+i:"")+(lvl>=i?" on":"")+'" data-qlv="'+esc(q.a.id)+'" data-i="'+i+'"'+(lvl>=i?" disabled":"")+'>'+am[i+1]+' '+am[4]+(i&&lvl<i?'<small>+'+q.tiers[i].x+'</small>':'')+'</button>').join("")+'</span></span></div>'+right+'</div>';}
+    if(q.kind==="one")
+      return '<div class="dq main one'+(q.claimed?" claimed":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'"><button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'"'+(q.claimed?" disabled":"")+'><span class="ico">'+svgI(q.claimed?"check":actIcon(q.a))+'</span><span class="dqt"><span class="dqn">'+tag+esc(q.a.n)+'</span></span></button>'+right+'</div>';
     return '<div class="dq main'+(q.tiers[2].got?" claimed":"")+(lvl>=1?" over":"")+'" style="--cc:'+CATS[cat(q.a.c)].c+'">'+
       '<button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" aria-label="Ghi lại '+esc(q.a.n)+'"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn"><em class="mtag">'+slotName(q.a.id)+'</em>'+esc(q.a.n)+(q.target>1?' <b class="num">× '+q.target+'</b>':'')+'</span>'+
       '<span class="dqbar qbar"><i style="width:'+pct+'%"></i><u style="left:50%"></u><u style="left:75%"></u></span><span class="dqc num">'+q.done+'/'+q.target+(lvl===2?' <em class="tag2">ĐỘT PHÁ</em>':lvl===1?' <em class="tag1">VƯỢT</em>':'')+'</span></span></button>'+
-      (q.claimed?'<span class="dqr got">'+svgI("check")+(q.tiers[2].got?"Tối đa":"Xong")+'</span>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join("");
+      right+'</div>';}).join("");
   if(!m.ky)h+='<button type="button" class="dqempty" id="mpickky">'+svgI("shield")+'<span><b>Chọn nhiệm vụ Ý chí</b><small>Ví dụ: Dậy ngay khi báo thức kêu, Ngủ trước 23h, Làm việc khó nhất trước 12h</small></span></button>';
   $("dqs").innerHTML=h;
   const nClaimed=qs.filter(q=>q.claimed).length,chestGot=hasEntry("dq:chest",tk),need=qs.length,cx=CHEST_XP+5*need;
@@ -1121,7 +1151,7 @@ function logAct(a,ev,btn){
   render();
   if(after>before){overlay("up",after,(after-before)*PTS_PER_LV);if(slotsAt(after)>slotsAt(before))setTimeout(()=>toast("Mở thêm "+(slotsAt(after)-slotsAt(before))+" ô nhiệm vụ!","pos"),1800);}
   else if(after<before)overlay("down",after);
-  else{const q=dailyQuests().find(q=>q.a.id===a.id);if(q){if(q.done===q.target)toast("Xong nhiệm vụ chính! +"+q.reward+" XP thưởng","pos");else if(q.done===q.t1&&q.t1>q.target)toast("Vượt chỉ tiêu 150%!","pos");else if(q.done===q.t2)toast("ĐỘT PHÁ! Gấp đôi chỉ tiêu","pos");}}
+  else{const q=dailyQuests().find(q=>q.a.id===a.id);if(q){if(q.done===q.target)toast("Xong nhiệm vụ chính! +"+q.reward+" XP thưởng","pos");else if(q.kind==="cnt"&&q.done===q.t1&&q.t1>q.target)toast("Vượt chỉ tiêu 150%!","pos");else if(q.kind==="cnt"&&q.done===q.t2)toast("ĐỘT PHÁ! Gấp đôi chỉ tiêu","pos");}}
   if(a.g){const tk=dayKey(new Date());const c=allEntries().filter(e=>e.a===a.id&&dayKey(new Date(e.t))===tk).length;if(c===a.g)toast((a.x>=0?"Đạt mục tiêu: ":"Chạm giới hạn: ")+a.n+" ("+c+"/"+a.g+")",a.x>=0?"pos":"neg");}
 }
 function removeEntry(id){
@@ -1334,6 +1364,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dat
 document.addEventListener("click",e=>{
   const a=e.target.closest(".act");if(a){const act=findAct(a.dataset.id);if(!act)return;logAct(act,e,a);return;}
   if(e.target.closest("#addt")){bside=side;setView("acts");window.scrollTo(0,$("v-acts").offsetTop-10);return;}
+  const qv=e.target.closest("[data-qlv]");if(qv){setLevel(qv.dataset.qlv,+qv.dataset.i,e,qv);return;}
   const ql=e.target.closest("[data-qlog]");if(ql){const act=findAct(ql.dataset.qlog);if(act)logAct(act,e,ql);return;}
   const by=e.target.closest("[data-buy]");if(by){buyItem(by.dataset.buy);return;}
   const us=e.target.closest("[data-use]");if(us){useItem(us.dataset.use);return;}
