@@ -734,7 +734,8 @@ const ICONS={
   ky:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',
   tc:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
   xa:'<circle cx="9" cy="8" r="4"/><path d="M1 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1M17 3.5a4 4 0 0 1 0 8M23 21v-1a6 6 0 0 0-4-5.6"/>'};
-const CATS={the:{n:"Thể chất",c:"var(--c-the)"},tri:{n:"Trí tuệ",c:"var(--c-tri)"},tam:{n:"Tinh thần",c:"var(--c-tam)"},ky:{n:"Kỷ luật",c:"var(--c-ky)"},xa:{n:"Kết nối",c:"var(--c-xa)"},tc:{n:"Sự nghiệp",c:"var(--c-tc)"}};
+// four inner abilities only (Long, v25): body, mind, will, professional knowledge
+const CATS={the:{n:"Thể lực",c:"var(--c-the)"},tri:{n:"Trí tuệ",c:"var(--c-tri)"},ky:{n:"Ý chí",c:"var(--c-ky)"},tc:{n:"Kiến thức",c:"var(--c-tc)"}};
 const RANKS=[
   {min:1,n:"Tập Sự",c:"#9aa6a0"},{min:5,n:"Đồng",c:"#d08a52"},{min:10,n:"Bạc",c:"#d3dbd6"},
   {min:20,n:"Vàng",c:"#f0c053"},{min:35,n:"Bạch Kim",c:"#8fe0d2"},{min:50,n:"Kim Cương",c:"#86b8ff"},{min:75,n:"Huyền Thoại",c:"#ee72dd"}];
@@ -767,7 +768,7 @@ const BODY=["tr_push","tr_squat","tr_core","tr_run"],GROW=["tr_deep","tr_skill",
 const findAct=id=>TRAIN_BY[id]||SYS_BY[id]||profile.acts.find(x=>x.id===id);
 function chunksAt(t,L){return Math.round(t.lo+(t.hi-t.lo)*Math.min(1,(Math.max(1,L)-1)/29));}
 // main quests: three fixed slots the player sets once (body, mind, discipline); side quests rotate daily from the board
-const MAIN_SLOTS=[{k:"the",n:"Thể lực",def:"q_trn"},{k:"tri",n:"Trí lực",def:"q_red"},{k:"ky",n:"Kỷ luật",def:null}];
+const MAIN_SLOTS=[{k:"the",n:"Thể lực",def:"q_trn"},{k:"tri",n:"Trí tuệ",def:"q_red"},{k:"ky",n:"Ý chí",def:null}];
 const mainOf=()=>Object.assign({the:"q_trn",tri:"q_red",ky:null},profile.main||{});
 const mainT=a=>a.x<=3&&a.g?a.g:1;
 function genMain(){const m=mainOf();return MAIN_SLOTS.map(sl=>m[sl.k]&&SYS_BY[m[sl.k]]?m[sl.k]:null).filter(Boolean).map(id=>{const a=SYS_BY[id],t=mainT(a);return {id,t,r:Math.max(15,Math.min(60,Math.round(a.x*t*.8)+10))};});}
@@ -845,7 +846,7 @@ function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayK
       '<button type="button" class="dqmain" data-qlog="'+esc(q.a.id)+'" aria-label="Ghi lại '+esc(q.a.n)+'"><span class="ico">'+svgI(actIcon(q.a))+'</span><span class="dqt"><span class="dqn"><em class="mtag">'+slotName(q.a.id)+'</em>'+esc(q.a.n)+(q.target>1?' <b class="num">× '+q.target+'</b>':'')+'</span>'+
       '<span class="dqbar qbar"><i style="width:'+pct+'%"></i><u style="left:50%"></u><u style="left:75%"></u></span><span class="dqc num">'+q.done+'/'+q.target+(lvl===2?' <em class="tag2">ĐỘT PHÁ</em>':lvl===1?' <em class="tag1">VƯỢT</em>':'')+'</span></span></button>'+
       (pend?'<button type="button" class="dqr claim" data-qclaim="'+esc(q.a.id)+'">Nhận +'+pend+'</button>':q.claimed?'<span class="dqr got">'+svgI("check")+(q.tiers[2].got?"Tối đa":"Đã nhận")+'</span>':'<span class="dqr num">+'+q.reward+' XP</span>')+'</div>';}).join("");
-  if(!m.ky)h+='<button type="button" class="dqempty" id="mpickky">'+svgI("shield")+'<span><b>Chọn nhiệm vụ Kỷ luật</b><small>Ví dụ: Dậy ngay khi báo thức kêu, Ngủ trước 23h, Làm việc khó nhất trước 12h</small></span></button>';
+  if(!m.ky)h+='<button type="button" class="dqempty" id="mpickky">'+svgI("shield")+'<span><b>Chọn nhiệm vụ Ý chí</b><small>Ví dụ: Dậy ngay khi báo thức kêu, Ngủ trước 23h, Làm việc khó nhất trước 12h</small></span></button>';
   $("dqs").innerHTML=h;
   const nClaimed=qs.filter(q=>q.claimed).length,chestGot=hasEntry("dq:chest",tk),need=qs.length,cx=CHEST_XP+5*need;
   $("chest").innerHTML=need?'<svg class="si chestic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2M10 10v3h4v-3"/></svg><span class="cht">Rương thưởng<small>Xong cả '+need+' nhiệm vụ chính</small></span><span class="pips">'+qs.map((q,i)=>'<i class="'+(i<nClaimed?"on":"")+'"></i>').join("")+'</span>'+
@@ -860,7 +861,7 @@ function renderQuests(){const qs=dailyQuests(),side=sideQuests();const tk=todayK
 const SHOP=[{id:"rest",n:"Vé nghỉ",d:"Nghỉ một ngày mà không đứt chuỗi, không bị giao chuộc lỗi",p:150,i:"moon"},
   {id:"potion",n:"Bình hồi phục",d:"Xoá phần XP bị trừ của lần sập bẫy gần nhất hôm nay",p:60,i:"pill"},
   {id:"x2",n:"Bùa nhân đôi",d:"Nhân đôi XP nhiệm vụ trong 1 giờ",p:120,i:"star"}];
-function goldEarned(){let g=0;for(const e of allEntries())if(e.x>0)g+=e.x;g=Math.floor(g/3)+LV_GOLD*(levelOf(totalXP()).L-1);if(profile.cls==="tc")g=Math.floor(g*1.2);return g;}
+function goldEarned(){let g=0;for(const e of allEntries())if(e.x>0)g+=e.x;g=Math.floor(g/3)+LV_GOLD*(levelOf(totalXP()).L-1);return g;}
 const gold=()=>Math.max(0,goldEarned()-(profile.spent|0));
 const inv=()=>Object.assign({rest:0,potion:0,x2:0},profile.inv||{});
 function boostLeft(){const b=profile.boost|0;return b>Date.now()?Math.ceil((b-Date.now())/60000):0;}
@@ -889,8 +890,8 @@ function captureTick(){const lh=lastHits();let ch=false;profile.cap=profile.cap|
 
 // ---------- class change at level 10 ----------
 const JOB_LV=10,JOB_DAYS=7,JOB_WIN=10;
-const CLS={the:{n:"Chiến binh",i:"dumbbell"},tri:{n:"Học giả",i:"book"},tam:{n:"Tu sĩ",i:"lotus"},ky:{n:"Hiệp sĩ",i:"shield"},xa:{n:"Sứ giả",i:"users"},tc:{n:"Thương nhân",i:"coin"}};
-const clsDesc=k=>"+20% XP nhiệm vụ "+CATS[k].n+(k==="ky"?", giảm thêm 20% phạt cạm bẫy":k==="tc"?", +20% vàng":"");
+const CLS={the:{n:"Chiến binh",i:"dumbbell"},tri:{n:"Học giả",i:"book"},ky:{n:"Hiệp sĩ",i:"shield"},tc:{n:"Chuyên gia",i:"briefcase"}};
+const clsDesc=k=>"+20% XP nhiệm vụ "+CATS[k].n+(k==="ky"?", giảm thêm 20% phạt cạm bẫy":"");
 function jobDays(){const j=profile.job;if(!j)return [];const out=[];const d=new Date(j.s+"T00:00:00");for(let i=0;i<JOB_WIN;i++){const k=dayKey(d);out.push({k,ok:!!(profile.dh||{})[k]||isRest(k),future:k>todayKey()});d.setDate(d.getDate()+1);}return out;}
 function jobTick(){const j=profile.job;if(!j||j.done||profile.cls)return false;const ds=jobDays();const n=ds.filter(d=>d.ok).length;
   if(n>=JOB_DAYS){j.done=1;setTimeout(()=>{sfx.up();toast("Thử thách chuyển chức hoàn thành! Vào tab Chỉ số để chọn nghề","pos");},1000);return true;}
@@ -908,7 +909,7 @@ function renderJob(sc){const el=$("job");const L=sc.lv;
 const HQ=[
  {id:"dawn",n:"Bình minh",d:"Dậy trước 6h ba ngày khác nhau",x:120},
  {id:"river",n:"Dòng sông",d:"Uống đủ 8 cốc nước 5 ngày liền",x:100},
- {id:"six",n:"Lục giác",d:"Làm nhiệm vụ của cả 6 nhóm trong một ngày",x:100},
+ {id:"six",n:"Tứ trụ",d:"Rèn cả 4 năng lực trong một ngày",x:100},
  {id:"owl",n:"Cú đêm hoàn lương",d:"14 ngày liền không thức quá 0h",x:150},
  {id:"book",n:"Mọt sách",d:"Đọc sách 100 lần",x:150},
  {id:"back",n:"Trở lại chiến trường",d:"Quay lại sau ít nhất 3 ngày vắng mặt",x:50},
@@ -923,7 +924,7 @@ function hqDone(h,x){const ks=Object.keys(x.days).sort();
   switch(h.id){
     case "dawn":return x.wake.size>=3;
     case "river":{let run=0,p=null;for(const k of ks){const ok=(x.days[k].a.q_wat||0)>=8;const di=dayIdx(new Date(k+"T00:00:00"));run=ok?((p!=null&&di===p+1)?run+1:1):0;if(ok)p=di;else p=null;if(run>=5)return true;}return false;}
-    case "six":return ks.some(k=>x.days[k].c.size>=6);
+    case "six":return ks.some(k=>SKEYS.every(c=>x.days[k].c.has(c)));
     case "owl":{if(!profile.on.includes("t_lat"))return false;const f=firstDay();if(f==null||dayIdx(new Date())-dayIdx(new Date(f))<14)return false;const lh=lastHits();return lh.t_lat==null||dayIdx(new Date())-dayIdx(new Date(lh.t_lat))>=14;}
     case "book":return x.reads>=100;
     case "back":return x.gap;
@@ -938,18 +939,16 @@ function renderHidden(){const got=HQ.filter(h=>hasEntry("hq:"+h.id));$("hqcount"
 // [id, name, xp, group, daily goal, icon]
 const SYS=[
   ["q_wat","Uống 1 cốc nước",2,"the",8,"water"],["q_mov","Đi bộ 1.000 bước",3,"the",8,"steps"],["q_trn","Vận động 30 phút",25,"the",0,"dumbbell"],
-  ["q_eat","Ăn 1 phần rau hoặc trái cây",3,"the",5,"apple"],["q_str","Giãn cơ 5 phút",3,"the",2,"stretch"],
-  ["q_red","Đọc 5 trang sách",5,"tri",6,"book"],["q_lrn","Học tập trung 25 phút",10,"tri",4,"timer"],["q_new","Học 5 từ vựng mới",5,"tri",2,"lang"],
-  ["q_brt","Hít thở sâu 1 phút",2,"tam",5,"breath"],["q_med","Thiền 5 phút",5,"tam",2,"lotus"],["q_jrn","Viết 3 điều biết ơn",5,"tam",1,"pen"],["q_out","Ra ngoài nắng 10 phút",3,"tam",2,"sun"],
+  ["q_eat","Ăn 1 phần rau hoặc trái cây",3,"the",5,"apple"],["q_str","Giãn cơ 5 phút",3,"the",2,"stretch"],["q_out","Ra ngoài nắng 10 phút",3,"the",2,"sun"],
+  ["q_red","Đọc 5 trang sách",5,"tri",6,"book"],["q_lrn","Học tập trung 25 phút",10,"tri",4,"timer"],["q_new","Học 5 từ vựng mới",5,"tri",2,"lang"],["q_jrn","Viết nhật ký 1 trang",5,"tri",1,"pen"],
   ["q_wak","Dậy ngay khi báo thức kêu",10,"ky",1,"alarm"],["q_tdy","Dọn giường",3,"ky",1,"bed"],["q_smt","Làm 1 việc đang trì hoãn",5,"ky",3,"task"],
-  ["q_hrd","Làm việc khó nhất trước 12h",30,"ky",1,"trophy"],["q_slp","Ngủ trước 23h",15,"ky",1,"moon"],
-  ["q_msg","Nhắn hỏi thăm 1 người",3,"xa",3,"msg"],["q_tks","Cảm ơn hoặc khen 1 người",2,"xa",3,"heart"],["q_hlp","Giúp đỡ 1 người",15,"xa",0,"help"],["q_fam","Gọi điện cho gia đình",15,"xa",1,"call"],
-  ["q_tsk","Hoàn thành 1 đầu việc",5,"tc",5,"briefcase"],["q_skl","Học kỹ năng nghề 30 phút",15,"tc",2,"code"],["q_mny","Ghi lại chi tiêu trong ngày",5,"tc",1,"wallet"],
-  ["q_sav","Bỏ ống 50.000đ",5,"tc",1,"coin"],["q_net","Nhắn tin kết nối 1 người trong ngành",10,"tc",0,"users"],
+  ["q_hrd","Làm việc khó nhất trước 12h",30,"ky",1,"trophy"],["q_slp","Ngủ trước 23h",15,"ky",1,"moon"],["q_med","Thiền 5 phút",5,"ky",2,"lotus"],["q_brt","Hít thở sâu 1 phút",2,"ky",5,"breath"],
+  ["q_tsk","Hoàn thành 1 đầu việc",5,"tc",5,"briefcase"],["q_skl","Học kỹ năng nghề 30 phút",15,"tc",2,"code"],["q_doc","Đọc tài liệu chuyên ngành 15 phút",8,"tc",2,"book"],
+  ["q_prj","Làm dự án cá nhân 30 phút",15,"tc",1,"bulb"],["q_rev","Ghi lại 1 bài học rút ra từ công việc",5,"tc",1,"pen"],
   ["t_scr","Lướt mạng xã hội 15 phút",-5,"ky",0,"phone"],["t_snz","Tắt báo thức ngủ tiếp",-3,"ky",0,"snooze"],["t_pro","Dời việc quan trọng sang mai",-20,"ky",0,"hourglass"],["t_lat","Thức quá 0h",-20,"ky",0,"late"],
+  ["t_ang","Mất bình tĩnh, cáu gắt",-10,"ky",0,"angry"],
   ["t_sug","Uống 1 ly nước ngọt hoặc trà sữa",-5,"the",0,"soda"],["t_jnk","Ăn 1 bữa đồ chiên hoặc đồ ăn nhanh",-10,"the",0,"burger"],["t_sub","Hút thuốc hoặc uống rượu bia",-15,"the",0,"cig"],["t_sit","Ngồi liền 2 tiếng không đứng dậy",-10,"the",0,"tv"],
-  ["t_ang","Cáu gắt với ai đó",-15,"xa",0,"angry"],["t_neg","Nói xấu sau lưng người khác",-5,"xa",0,"msg"],
-  ["t_buy","Mua đồ ngoài kế hoạch",-15,"tc",0,"cart"],["t_dl","Trễ deadline",-20,"tc",0,"briefcase"]
+  ["t_dl","Trễ deadline",-20,"tc",0,"briefcase"],["t_slk","Làm việc qua loa, đối phó",-10,"tc",0,"hourglass"]
 ].map(r=>{const o={id:r[0],n:r[1],x:r[2],c:r[3],i:r[5],sys:1};if(r[4])o.g=r[4];return o;});
 const SYS_BY={};SYS.forEach(a=>SYS_BY[a.id]=a);
 const SYS_DESC={q_trn:"Chạy, tập gym, đạp xe, chơi thể thao...",q_hrd:"Việc ngại nhất trong danh sách hôm nay",q_lrn:"25 phút không mở điện thoại",t_scr:"Mỗi 15 phút lướt không chủ đích",q_sav:"Hoặc chuyển vào tài khoản tiết kiệm"};
@@ -960,7 +959,7 @@ const tierOf=x=>{const a=Math.abs(x);return x>=0?(a<=4?0:a<=12?1:2):(a<=8?0:a<=2
 // v1-v3 defaults (ids s0..s45) map onto the catalog so focus quests survive the upgrade
 const OLD_MAP="q_wat q_mov q_trn q_trn q_str q_eat q_trn q_red q_new q_lrn q_new q_brt q_med q_jrn q_out q_tdy q_wak q_tdy q_smt q_slp q_hrd q_msg q_tks q_hlp q_fam t_scr t_snz t_pro t_lat t_sug t_jnk t_sub t_sub t_ang q_tsk q_mny q_sav q_skl q_skl q_skl q_net q_mny t_buy t_dl t_dl t_buy".split(" ");
 // start small: one quest per group plus the three most common traps; quest slots open up with level
-const STARTER=["q_wat","q_red","q_brt","q_slp","q_msg","q_tsk","t_scr","t_lat","t_jnk"];
+const STARTER=["q_wat","q_red","q_lrn","q_slp","q_wak","q_tsk","t_scr","t_lat","t_jnk"];
 const slotsAt=L=>6+Math.floor((Math.max(1,L)-1)/2);
 const nextSlotLv=L=>{let n=L+1;while(slotsAt(n)===slotsAt(L))n++;return n;};
 const usedSlots=()=>profile.acts.filter(a=>a.x>0).length;
@@ -996,6 +995,8 @@ const monKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmt=x=>(x>0?"+":x<0?"−":"")+Math.abs(x);
 const cat=k=>CATS[k]?k:"ky";
+// old groups: Tinh thần counts toward Ý chí, Kết nối no longer feeds any ability
+const statCat=k=>CATS[k]?k:k==="tam"?"ky":null;
 const icon=k=>'<span class="ico" style="--cc:'+CATS[cat(k)].c+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat(k)]+'</svg></span>';
 const emblem=(c,on)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l9 5v12l-9 5-9-5V6z" fill="'+c+'" fill-opacity="'+(on?.25:.12)+'" stroke="'+c+'" stroke-width="1.6"/><path d="M12 6l4 6-4 6-4-6z" fill="'+c+'"/></svg>';
 
@@ -1007,10 +1008,10 @@ const allEntries=()=>Object.values(months).flat().sort((a,b)=>b.t-a.t);
 function totalXP(){let t=0;for(const e of allEntries().slice().reverse()){t=Math.max(0,t+e.x);}return t;}
 
 // ---------- character stats ----------
-const STATS={the:{n:"Thể lực",perk:"Cơ thể bền bỉ"},tri:{n:"Trí tuệ",perk:"Đầu óc nhạy bén"},tam:{n:"Tinh thần",perk:"Tâm tĩnh"},ky:{n:"Ý chí",perk:"Ý chí thép"},xa:{n:"Sức hút",perk:"Người truyền lửa"},tc:{n:"Tài lực",perk:"Bàn tay vàng"}};
+const STATS={the:{n:"Thể lực",perk:"Cơ thể bền bỉ"},tri:{n:"Trí tuệ",perk:"Đầu óc nhạy bén"},ky:{n:"Ý chí",perk:"Ý chí thép"},tc:{n:"Kiến thức",perk:"Tay nghề vững"}};
 const SKEYS=Object.keys(STATS),PTS_PER_LV=3,TIERS=[15,25,40];
 const sNeed=L=>40+10*L; // training XP for the next +1 in a stat
-function statXP(){const t={};SKEYS.forEach(k=>t[k]=0);for(const e of allEntries().slice().reverse()){const k=cat(e.c);t[k]=Math.max(0,t[k]+e.x);}return t;}
+function statXP(){const t={};SKEYS.forEach(k=>t[k]=0);for(const e of allEntries().slice().reverse()){const k=statCat(e.c);if(!k)continue;t[k]=Math.max(0,t[k]+e.x);}return t;}
 function sLevel(xp){let L=0,rest=xp;while(rest>=sNeed(L)){rest-=sNeed(L);L++;}return {L,rest,need:sNeed(L)};}
 // stats only grow from real training; free point allocation was removed (profile.alloc is ignored)
 const allocOf=()=>{const o={};SKEYS.forEach(k=>o[k]=0);return o;};
@@ -1245,7 +1246,7 @@ function renderStats(c){
     '<div class="bar sbar"><div style="width:'+(100*s.tr.rest/s.tr.need).toFixed(1)+'%;background:'+CATS[k].c+'"></div></div><div class="ss num">'+s.tr.rest+' / '+s.tr.need+' XP tới +1 rèn luyện</div></div>'+
     '<b class="sv num">'+s.v+'</b></div>';}).join("");
   $("respec").hidden=true;
-  $("perks").innerHTML=SKEYS.map(k=>{const s=c.st[k];const eff=k==="ky"?"+"+s.tier*10+"% XP việc Kỷ luật, giảm "+s.tier*10+"% điểm trừ":"+"+s.tier*10+"% XP việc "+CATS[k].n;
+  $("perks").innerHTML=SKEYS.map(k=>{const s=c.st[k];const eff=k==="ky"?"+"+s.tier*10+"% XP nhiệm vụ Ý chí, giảm "+s.tier*10+"% điểm trừ":"+"+s.tier*10+"% XP việc "+CATS[k].n;
     const nx=TIERS[s.tier];
     return '<div class="pk'+(s.tier?'':' lock')+'" style="--cc:'+CATS[k].c+'">'+icon(k)+'<div class="sm"><div class="sn">'+STATS[k].perk+'</div><div class="ss">'+(s.tier?eff:"Chưa mở khoá")+(nx?' · bậc tiếp ở '+STATS[k].n+' '+nx:' · tối đa')+'</div></div>'+
       '<div class="pips">'+TIERS.map((t,i)=>'<i class="'+(i<s.tier?"on":"")+'" title="'+STATS[k].n+' '+t+'"></i>').join("")+'</div></div>';}).join("");
