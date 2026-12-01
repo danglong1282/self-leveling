@@ -618,6 +618,18 @@ h2.colh{margin:0}
 [data-col].col .qmini{display:inline}
 #tcount{margin-left:auto;white-space:nowrap}#logtitle{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 [data-col="log"] .colh::after{margin-left:0}
+
+/* bottom navigation bar, like a phone app */
+.tabs{--tp:max(10px,calc((100% - 700px)/2));position:fixed!important;left:0;right:0;bottom:0;z-index:15;border:0;border-top:1px solid var(--line2);border-radius:0;
+  padding:6px var(--tp) calc(6px + env(safe-area-inset-bottom,0px));padding-left:max(var(--tp),env(safe-area-inset-left,0px));padding-right:max(var(--tp),env(safe-area-inset-right,0px));
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -8px 24px -10px rgba(0,0,0,.7)}
+.tabs button{flex-direction:column!important;gap:3px!important;padding:7px 2px!important;font-size:11px!important;letter-spacing:.02em!important;color:var(--muted)}
+.tabs button .si{width:21px!important;height:21px!important}
+.tabs button[aria-selected="true"]{color:var(--gold)!important;text-shadow:0 0 10px color-mix(in srgb,var(--gold) 60%,transparent)}
+.tabs button[aria-selected="true"] .si{filter:drop-shadow(0 0 6px var(--gold))}
+.tabs .pill{top:0!important;bottom:auto!important;height:2px;left:max(var(--tp),env(safe-area-inset-left,0px))!important;width:calc((100% - max(var(--tp),env(safe-area-inset-left,0px)) - max(var(--tp),env(safe-area-inset-right,0px)))/4)!important;border-radius:0!important;background:var(--gold)!important;box-shadow:0 0 12px var(--gold)!important}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+.toasts{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
 </style>
 
 <canvas id="embers" aria-hidden="true"></canvas>
@@ -1539,7 +1551,7 @@ const TABS=["today","stats","prog","acts"];
 function setView(v){view=v;const i=TABS.indexOf(v);$("pill").style.transform="translateX("+(i*100)+"%)";
   document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));
   TABS.forEach(t=>$("v-"+t).hidden=t!==v);try{localStorage.setItem("stc-tab",v);}catch(e){}render();}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{const same=view===b.dataset.v;setView(b.dataset.v);window.scrollTo({top:0,behavior:same?"smooth":"auto"});});
 document.addEventListener("click",e=>{
   const a=e.target.closest(".act");if(a){const act=findAct(a.dataset.id);if(!act)return;logAct(act,e,a);return;}
   if(e.target.closest("#addt")){bside=side;setView("acts");window.scrollTo(0,$("v-acts").offsetTop-10);return;}
